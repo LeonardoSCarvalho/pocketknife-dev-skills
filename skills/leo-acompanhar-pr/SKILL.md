@@ -2,7 +2,7 @@
 name: leo-acompanhar-pr
 description: Consultar o estado de um pull request, interpretar eventos de CI e revisões ou acompanhar mudanças por um intervalo delimitado com acesso autorizado.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Acompanhar PR

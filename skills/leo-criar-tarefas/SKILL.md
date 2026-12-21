@@ -2,7 +2,7 @@
 name: leo-criar-tarefas
 description: Decompor uma funcionalidade em tarefas verticais com dependências, cobertura de critérios e prévia local de cartões para planejamento.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Criar tarefas

@@ -1,6 +1,6 @@
 # Hero Dev Skills
 
-**2.1.0** · 13 skills em português para Codex, Claude Code e Google Antigravity
+**2.1.1** · 13 skills em português para Codex, Claude Code e Google Antigravity
 
 Transforme um pedido de software em critérios de aceite, implemente em pequenas entregas e confira o que os testes realmente demonstram.
 
@@ -12,7 +12,8 @@ Para uma correção pontual, escolha uma skill pelo [objetivo](#comandos). Para 
 
 ```mermaid
 flowchart LR
-  A[preparar-projeto] --> B[especificar] --> C[revisar-spec] --> D[implementar] --> E[verificar]
+  A[preparar-projeto] --> B[especificar] --> C[revisar-spec] --> D[implementar]
+  D <--> E[verificar]
   D <--> F[retomar]
   A -.-> G[definir-padroes]
   C -.-> H[design] -.-> I[registrar-adr]
@@ -22,12 +23,14 @@ flowchart LR
   E -.-> M[aprender]
 ```
 
+**Quando voltar à implementação?** Se `verificar` confirmar uma falha, leve o relato do cenário, do resultado esperado e do que aconteceu para `implementar`. Peça a correção e um teste de regressão. Depois, rode `verificar` de novo. Se faltar evidência, obtenha a prova antes de concluir que há um defeito. As setas indicam etapas que você conduz. As skills não se comunicam automaticamente.
+
 ## Primeiro uso
 
-Use Python 3.9 ou mais recente com SQLite e Git local. Os exemplos usam shell POSIX. [Baixe o ZIP da versão 2.1.0](https://github.com/LeonardoSCarvalho/hero-dev-skills/archive/refs/tags/v2.1.0.zip), extraia e abra o terminal na pasta que contém `instalar.py`. Se preferir, clone a versão publicada.
+Use Python 3.9 ou mais recente com SQLite e Git local. Os exemplos usam shell POSIX. [Baixe o ZIP da versão 2.1.1](https://github.com/LeonardoSCarvalho/hero-dev-skills/archive/refs/tags/v2.1.1.zip), extraia e abra o terminal na pasta que contém `instalar.py`. Se preferir, clone a versão publicada.
 
 ```sh
-git clone --depth 1 --branch v2.1.0 https://github.com/LeonardoSCarvalho/hero-dev-skills.git
+git clone --depth 1 --branch v2.1.1 https://github.com/LeonardoSCarvalho/hero-dev-skills.git
 cd hero-dev-skills
 ```
 
@@ -174,7 +177,7 @@ Adote primeiro a convenção do projeto. Sem uma, crie sob demanda os guias em `
 
 Para conferir o pacote, rode `python3 -B autoteste.py`. Ele usa instalações e repositórios descartáveis. Verifica cópias, conflitos, vínculos e erros de validação. Não abre os clientes nem confirma a descoberta automática ou a qualidade das respostas. A [ferramenta compartilhada](skills/leo-verificar/scripts/leo.py) usa só a biblioteca padrão e invoca Git local apenas em `testes`.
 
-Para registrar sua primeira prova, execute o teste real, anote o observado em `proofs.md` e siga a [sequência de resumos e revisão](skills/leo-verificar/references/formato.md#evidências-e-revisão). Em `provas` e `final`, use `--estrito` para exigir identificação inequívoca do critério no teste. Em Python, o modo estrito também exige uma linha de asserção reconhecida. Mesmo assim, leia o código e compare o relato à execução. Uma justificativa trocada pode passar.
+Para registrar sua primeira prova, execute o teste real, anote o observado em `proofs.md` e siga a [sequência de resumos e revisão](skills/leo-verificar/references/formato.md#evidências-e-revisão). Em `provas` e `final`, use `--estrito` para exigir identificação inequívoca do critério no teste. Em Python, o modo estrito também exige uma linha de asserção reconhecida e recusa comparações feitas só com literais, como `assert 1 == 1`. Mesmo assim, leia o código e compare o relato à execução. Uma justificativa trocada pode passar.
 
 <details>
 <summary>Conferir o exemplo etapa por etapa</summary>

@@ -2,7 +2,7 @@
 name: leo-retomar
 description: Preparar uma passagem de trabalho, recuperar contexto após pausa ou troca de sessão e reconciliar o progresso relatado com o código e os testes atuais.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Retomar trabalho

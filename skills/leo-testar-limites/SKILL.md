@@ -2,7 +2,7 @@
 name: leo-testar-limites
 description: Investigar casos extremos de uma implementação com testes locais isolados de fronteiras, concorrência, idempotência e recuperação de falhas.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Testar limites

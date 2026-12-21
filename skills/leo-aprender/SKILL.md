@@ -2,7 +2,7 @@
 name: leo-aprender
 description: Extrair lições locais de defeitos, revisões ou retrospectivas, remover dados sensíveis, deduplicar e conferir recorrência em funcionalidades distintas.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Registrar lições

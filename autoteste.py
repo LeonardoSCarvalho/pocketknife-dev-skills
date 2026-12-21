@@ -283,6 +283,56 @@ class Pacote(unittest.TestCase):
         self.recalcular_resumos()
         self.validar("final", self.pasta, "--estrito")
 
+    def conferir_assercao_ca1(self, linha, aceita):
+        original = 'self.assertEqual(self.ler(), [("A",), ("AB",), ("ABC",)])'
+        self.alterar("../../../test_notas.py", original, linha)
+        try:
+            self.recalcular_resumos()
+            for etapa in ("provas", "final"):
+                padrao = self.validar(etapa)
+                estrito = self.validar(etapa, self.pasta, "--estrito", codigo=0 if aceita else 1)
+                for saida in (padrao, estrito):
+                    if aceita:
+                        self.assertNotIn("CA1 — asserção Python", saida)
+                    else:
+                        self.assertIn("CA1 — asserção Python", saida)
+        finally:
+            self.alterar("../../../test_notas.py", linha, original)
+
+    def test_comparacoes_constantes(self):
+        for linha in [
+            "assert 1 == 1",
+            "assert 1 == 1, self.ler()",
+            "assert 1 == 1, self.assertEqual(len(self.ler()), 999)",
+            'assert f"fixo" == "fixo"',
+            "assert -2 < 0 < 2",
+            "assert not False and 'a' in ['a']",
+            "self.assertTrue(True)",
+            "self.assertTrue(True, self.ler())",
+            'self.assertTrue(True, **{"msg": self.ler()})',
+            'self.assertEqual(1, 1, msg=self.assertTrue(self.banco.exists()))',
+            "self.assertFalse(expr=False, msg=self.ler())",
+            "self.assertEqual(1, 1, self.ler())",
+            "self.assertEqual(second=3, first=1 + 2, msg='soma')",
+            "self.assertIsNone(None, 'ausente')",
+            "self.assertIn('a', {'a': 1})",
+        ]:
+            with self.subTest(linha=linha):
+                self.conferir_assercao_ca1(linha, False)
+
+    def test_comparacoes_com_estado(self):
+        for linha in [
+            "assert len(self.ler()) == 3, 'quantidade'",
+            "assert self.ler()[0] == ('A',)",
+            "self.assertTrue(self.banco.exists(), 'arquivo')",
+            "self.assertEqual(3, len(self.ler()), 'quantidade')",
+            "self.assertEqual(first=self.ler()[0], second=('A',))",
+            'self.assertTrue(**{"expr": self.banco.exists(), "msg": "arquivo"})',
+            "self.assertIn(('A',), self.ler())",
+        ]:
+            with self.subTest(linha=linha):
+                self.conferir_assercao_ca1(linha, True)
+
     def test_id_ausente(self):
         for doc, acao in [("verification.md", "final"), ("proofs.md", "provas")]:
             linha = next(l for l in (self.pasta / doc).read_text(encoding="utf-8").splitlines()

@@ -2,7 +2,7 @@
 name: leo-verificar
 description: Validar uma entrega, correção ou diff antes de integrar. Relacionar critérios a testes significativos e efeitos observáveis, avaliar persistência e fidelidade visual quando aplicáveis.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Verificar entrega

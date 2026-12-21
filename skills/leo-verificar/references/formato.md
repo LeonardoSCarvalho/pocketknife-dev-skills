@@ -1,4 +1,4 @@
-# Conferências locais da versão 2.1.0
+# Conferências locais da versão 2.1.1
 
 Use Python 3.9+ com biblioteca padrão. A partir da raiz do projeto, defina `V` como caminho do `scripts/leo.py` instalado e `D` como diretório da funcionalidade. O instalador inclui o script e este guia em cada skill que os utiliza. No código-fonte, use os recursos de `leo-verificar`.
 
@@ -83,7 +83,12 @@ python3 "$V" provas "$D" --estrito 2>avisos-locais.txt
 python3 "$V" final "$D" --estrito
 ```
 
-Linhas de teste iniciadas por `#` ou `//` são recusadas. Em arquivos Python, o verificador procura um `assert` cuja condição não seja um literal simples ou uma chamada de método com nome de asserção de `unittest.TestCase`, como `self.assertEqual`. A regra sintática pode ignorar aliases válidos e aceitar uma comparação inútil. Não avalia expressões nem comprova a origem do método. Outra forma de checagem ou sintaxe não reconhecida pelo interpretador local gera aviso no modo padrão e recusa no estrito. Outras linguagens dependem da marcação de IDs e da inspeção manual.
+Linhas de teste iniciadas por `#` ou `//` são recusadas. Em Python, o verificador reconhece `assert` e chamadas com nomes de métodos de asserção de `unittest.TestCase`. Em condições e comparações simples, descarta expressões formadas apenas por literais, coleções literais e operadores. A mensagem opcional não conta como valor testado. Asserções de exceções, avisos e logs podem verificar efeitos do bloco.
+
+- `assert 1 == 1` e `self.assertTrue(True, msg=detalhe)` geram aviso no modo padrão e recusa no estrito.
+- `assert saldo() == 0` e `self.assertEqual(resposta.status, 200)` contêm uma chamada ou leitura de estado, por isso passam por esse filtro.
+
+A análise lê a sintaxe sem executar expressões. Pode ignorar aliases legítimos ou aceitar uma chamada que sempre devolve o mesmo valor. Uma asserção não reconhecida gera aviso no modo padrão e recusa no estrito. Outras linguagens dependem da marcação de IDs e da inspeção manual.
 
 Mesmo no modo estrito, compare cada observação e justificativa à execução real. O significado de texto livre e o vínculo de uma linha de implementação sem marcador ficam para a revisão humana.
 

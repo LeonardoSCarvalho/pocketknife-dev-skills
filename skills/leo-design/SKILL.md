@@ -2,7 +2,7 @@
 name: leo-design
 description: Definir como atender uma especificação quando há escolhas de arquitetura, interfaces, evolução de dados, riscos operacionais ou compatibilidade a resolver antes da implementação.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Desenhar solução

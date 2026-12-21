@@ -2,7 +2,7 @@
 name: leo-implementar
 description: Desenvolver uma funcionalidade ou corrigir um defeito a partir de um pedido, tarefa ou spec, testando o comportamento ponta a ponta a cada incremento.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Implementar

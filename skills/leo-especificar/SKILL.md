@@ -2,7 +2,7 @@
 name: leo-especificar
 description: Transformar uma ideia, tarefa ou regra ambígua em especificação de comportamento com requisitos EARS, decisões, limites e critérios verificáveis antes de programar.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Especificar

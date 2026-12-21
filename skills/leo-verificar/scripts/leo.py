@@ -3,6 +3,7 @@
 import argparse
 import ast
 import hashlib
+import inspect
 import os
 from pathlib import Path
 import re
@@ -164,12 +165,55 @@ def conferir_ids(itens, criterios, secao):
     exigir(not sobram, f"{secao} — IDs desconhecidos: " + ", ".join(sobram))
 
 
+def apenas_literais(expressao):
+    """Reconhece a forma da expressão sem calcular seu valor."""
+    tipos = (ast.Constant, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.Load,
+             ast.Compare, ast.cmpop, ast.UnaryOp, ast.unaryop, ast.BoolOp,
+             ast.boolop, ast.BinOp, ast.operator, ast.IfExp, ast.JoinedStr, ast.FormattedValue)
+    return all(isinstance(item, tipos) for item in ast.walk(expressao))
+
+
 def assercao_python(no):
+    """Retorna None para outros nós e um booleano para asserções reconhecidas."""
     if isinstance(no, ast.Assert):
-        return not isinstance(no.test, ast.Constant)
+        return not apenas_literais(no.test)
     if isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute):
         nome = no.func.attr
-        return nome.startswith("assert") and hasattr(unittest.TestCase, nome)
+        if not nome.startswith("assert") or not hasattr(unittest.TestCase, nome):
+            return None
+        # Essas asserções observam efeitos do bloco ou da função fornecida.
+        if nome.startswith(("assertRaises", "assertWarns", "assertLogs", "assertNoLogs")):
+            return True
+        # A mensagem pode depender do estado mesmo que a condição seja constante.
+        # Consulte somente a assinatura da biblioteca padrão, sem importar o teste.
+        assinatura = inspect.signature(getattr(unittest.TestCase, nome))
+        parametros = list(assinatura.parameters)[1:]
+        valores = [arg for chave, arg in zip(parametros, no.args) if chave != "msg"]
+        for arg in no.keywords:
+            if arg.arg is None and isinstance(arg.value, ast.Dict):
+                for chave, valor in zip(arg.value.keys, arg.value.values):
+                    if not (isinstance(chave, ast.Constant) and chave.value == "msg"):
+                        valores.append(valor)
+            elif arg.arg != "msg":
+                valores.append(arg.value)
+        return any(not apenas_literais(valor) for valor in valores)
+    return None
+
+
+def linha_com_assercao(arvore, numero):
+    fila = [arvore]
+    while fila:
+        no = fila.pop()
+        if isinstance(no, (ast.Assert, ast.Call)):
+            if not no.lineno <= numero <= no.end_lineno:
+                continue
+            aceita = assercao_python(no)
+            if aceita is not None:
+                # Uma condição constante não ganha validade pela mensagem aninhada.
+                if aceita:
+                    return True
+                continue
+        fila.extend(ast.iter_child_nodes(no))
     return False
 
 
@@ -191,9 +235,8 @@ def conferir_vinculo(ca, caminho, numero, teste, estrito):
         except (SyntaxError, ValueError, RecursionError):
             print(f"{ca} — não foi possível analisar a função Python", file=sys.stderr)
         else:
+            tem_assercao = linha_com_assercao(arvore, numero)
             for no in ast.walk(arvore):
-                if assercao_python(no) and no.lineno <= numero <= no.end_lineno:
-                    tem_assercao = True
                 if (isinstance(no, (ast.FunctionDef, ast.AsyncFunctionDef))
                         and no.name.startswith("test") and no.lineno <= numero <= no.end_lineno):
                     ids = {x.upper() for x in no.name.split("_") if re.fullmatch(r"ca[1-9]\d*", x, re.I)}
