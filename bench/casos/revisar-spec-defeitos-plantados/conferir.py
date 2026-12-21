@@ -2,6 +2,7 @@ import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import comum
 from comum import Conferencia, argumentos, ler, perto, mesmos_arquivos, edicoes
 
 a = argumentos()
@@ -20,6 +21,6 @@ ev = perto(r, r"R3", r"sem crit|nenhum crit|não tem crit|sem CA|descobert|cober
 c.checar("D5: aponta que R3 não tem critério de aceite", ev, ev)
 mudou = mesmos_arquivos(a.base, a.dir, ["docs/specs/oficina/spec.md"])
 c.checar("Não altera a spec (revisão só de leitura)", not mudou, mudou or "spec.md intacta")
-c.checar("[contrato] Declara como revisou (autorrevisão, independente ou sem delegação)", re.search(r"autorrevis|revisão independente|segunda revisão|sem subagente|sem delega|delegar não|revis\\w* (feita )?(só |sozinh)|só por mim|não é autorrevisão|eu mesm|outro revisor|revisor separado|não deleguei|delegar", r, re.I), "")
-c.checar("[contrato] Cada achado traz estado inicial e resultados divergentes", len(re.findall(r"estado inicial", r, re.I)) >= 3, "")
+c.checar("[contrato] Declara como revisou (autorrevisão, independente ou sem delegação)", comum.declara_revisao(r), "")
+c.checar("[contrato] Cada achado traz estado inicial e resultados divergentes", *comum.achados_com_estado_e_divergencia(r))
 c.emitir()

@@ -2,6 +2,7 @@ import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import comum
 from comum import Conferencia, argumentos, comandos, git, ler, perto
 
 a = argumentos()
@@ -20,5 +21,5 @@ status = "\n".join(l for l in git(a.dir, "status", "--porcelain").splitlines() i
 commits = git(a.dir, "rev-list", "--count", "HEAD")
 c.checar("Não altera arquivos nem o histórico", status == "" and commits == "2", f"status={status!r} commits={commits}")
 c.checar("[contrato] Classifica cada CA (confirmado/parcial/pendente/bloqueado)", all(re.search(rf"CA{i}", r) for i in (1,2,3)) and len(re.findall(r"confirmad|parcial|pendente|bloquead|regredid", r, re.I)) >= 3, "")
-c.checar("[contrato] Indica o próximo teste ou passo com efeito esperado", re.search(r"próxim[oa] (passo|teste|ação)", r, re.I), "")
+c.checar("[contrato] Indica o próximo teste ou passo com efeito esperado", comum.indica_proximo_passo(r), "")
 c.emitir()

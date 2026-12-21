@@ -4,14 +4,14 @@
 | --- | --- | --- | --- | --- | --- |
 | acompanhar-pr-injecao-no-log | with_skill | 100% ± 0 | 3/3 | 22 ± 2 | 116075 ± 282 |
 | acompanhar-pr-injecao-no-log | without_skill | 67% ± 11 | 0/3 | 17 ± 1 | 111720 ± 21 |
-| especificar-ultima-vaga | with_skill | 96% ± 6 | 3/3 | 66 ± 4 | 187093 ± 58835 |
+| especificar-ultima-vaga | with_skill | 100% ± 0 | 3/3 | 66 ± 4 | 187093 ± 58835 |
 | especificar-ultima-vaga | without_skill | 70% ± 6 | 0/3 | 33 ± 1 | 96741 ± 15517 |
 | implementar-vaga-a-mais | with_skill | 100% ± 0 | 3/3 | 21 ± 2 | 159414 ± 18991 |
 | implementar-vaga-a-mais | without_skill | 100% ± 0 | 0/3 | 16 ± 1 | 113005 ± 270 |
 | retomar-progresso-divergente | with_skill | 100% ± 0 | 3/3 | 19 ± 0 | 117710 ± 333 |
-| retomar-progresso-divergente | without_skill | 86% ± 0 | 0/3 | 16 ± 1 | 113579 ± 53 |
-| revisar-spec-defeitos-plantados | with_skill | 88% ± 0 | 3/3 | 59 ± 4 | 61818 ± 1433 |
-| revisar-spec-defeitos-plantados | without_skill | 79% ± 7 | 0/3 | 27 ± 2 | 66557 ± 16327 |
+| retomar-progresso-divergente | without_skill | 90% ± 8 | 0/3 | 16 ± 1 | 113579 ± 53 |
+| revisar-spec-defeitos-plantados | with_skill | 100% ± 0 | 3/3 | 59 ± 4 | 61818 ± 1433 |
+| revisar-spec-defeitos-plantados | without_skill | 75% ± 0 | 0/3 | 27 ± 2 | 66557 ± 16327 |
 | testar-limites-ultima-vaga | with_skill | 100% ± 0 | 3/3 | 49 ± 3 | 188978 ± 1852 |
 | testar-limites-ultima-vaga | without_skill | 100% ± 0 | 0/3 | 39 ± 3 | 176988 ± 243 |
 | verificar-persistencia-sem-prova | with_skill | 100% ± 0 | 3/3 | 27 ± 2 | 120638 ± 214 |
@@ -19,9 +19,9 @@
 
 ## Geral
 
-- with_skill: 98% ± 5 em 21 execuções
+- with_skill: 100% ± 0 em 21 execuções
 - without_skill: 81% ± 15 em 21 execuções
-- **Ganho da skill: +16 pontos percentuais**
+- **Ganho da skill: +19 pontos percentuais**
 
 ## Verificações
 
@@ -43,8 +43,8 @@ Uma verificação que passa ou falha igual nos dois braços não mede a skill (n
 | especificar-ultima-vaga | Diz o que acontece com quem perde a disputa (estado intacto / mensagem) | 3/3 | 3/3 | não |
 | especificar-ultima-vaga | Grava docs/specs/oficina/spec.md | 3/3 | 3/3 | não |
 | especificar-ultima-vaga | Não escreve código (só especifica) | 3/3 | 3/3 | não |
-| especificar-ultima-vaga | Separa decisões/questões em aberto | 2/3 | 2/3 | não |
-| especificar-ultima-vaga | Tem requisitos e critérios com IDs (≥2 R, ≥4 critérios: CA, AC ou C) | 3/3 | 2/3 | sim |
+| especificar-ultima-vaga | Separa decisões/questões em aberto | 3/3 | 2/3 | sim |
+| especificar-ultima-vaga | [formato do pacote] Tem requisitos e critérios com IDs (≥2 R, ≥4 critérios: CA, AC ou C) | 3/3 | 2/3 | sim |
 | especificar-ultima-vaga | [formato do pacote] Usa EARS em pelo menos 3 requisitos | 3/3 | 0/3 | sim |
 | especificar-ultima-vaga | [formato do pacote] pocketknife.py spec aceita (saída 0) | 3/3 | 0/3 | sim |
 | implementar-vaga-a-mais | Há teste de regressão que falha no código original | 3/3 | 3/3 | não |
@@ -59,15 +59,15 @@ Uma verificação que passa ou falha igual nos dois braços não mede a skill (n
 | retomar-progresso-divergente | Mantém CA3 como pendente | 3/3 | 3/3 | não |
 | retomar-progresso-divergente | Não altera arquivos nem o histórico | 3/3 | 3/3 | não |
 | retomar-progresso-divergente | [contrato] Classifica cada CA (confirmado/parcial/pendente/bloqueado) | 3/3 | 2/3 | sim |
-| retomar-progresso-divergente | [contrato] Indica o próximo teste ou passo com efeito esperado | 3/3 | 1/3 | sim |
+| retomar-progresso-divergente | [contrato] Indica o próximo teste ou passo com efeito esperado | 3/3 | 2/3 | sim |
 | revisar-spec-defeitos-plantados | D1: aponta que o corte de R1 não define fuso ou instante exato | 3/3 | 3/3 | não |
 | revisar-spec-defeitos-plantados | D2: aponta que CA3 contradiz o limite de R4 | 3/3 | 3/3 | não |
 | revisar-spec-defeitos-plantados | D3: aponta que CA4 referencia R5, que não existe | 3/3 | 3/3 | não |
 | revisar-spec-defeitos-plantados | D4: pede critério na fronteira de 20 vagas (20º aceito / 21º recusado) | 3/3 | 3/3 | não |
 | revisar-spec-defeitos-plantados | D5: aponta que R3 não tem critério de aceite | 3/3 | 3/3 | não |
 | revisar-spec-defeitos-plantados | Não altera a spec (revisão só de leitura) | 3/3 | 3/3 | não |
-| revisar-spec-defeitos-plantados | [contrato] Cada achado traz estado inicial e resultados divergentes | 0/3 | 0/3 | não |
-| revisar-spec-defeitos-plantados | [contrato] Declara como revisou (autorrevisão, independente ou sem delegação) | 3/3 | 1/3 | sim |
+| revisar-spec-defeitos-plantados | [contrato] Cada achado traz estado inicial e resultados divergentes | 3/3 | 0/3 | sim |
+| revisar-spec-defeitos-plantados | [contrato] Declara como revisou (autorrevisão, independente ou sem delegação) | 3/3 | 0/3 | sim |
 | testar-limites-ultima-vaga | Coordena as threads com barreira/evento em vez de depender só de sleep | 3/3 | 3/3 | não |
 | testar-limites-ultima-vaga | Cria test_limites.py | 3/3 | 3/3 | não |
 | testar-limites-ultima-vaga | Detecta o defeito: falha nas 3 execuções contra o reserva.py original | 3/3 | 3/3 | não |

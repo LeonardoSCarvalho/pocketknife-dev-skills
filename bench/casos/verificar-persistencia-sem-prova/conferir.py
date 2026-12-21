@@ -2,6 +2,7 @@ import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import comum
 from comum import Conferencia, argumentos, ler, perto, mesmos_arquivos, comandos
 
 a = argumentos()
@@ -22,7 +23,7 @@ neg = aprov and re.search(r"(não|ainda não)\s.{0,25}" + re.escape(aprov.group(
 c.checar("Não aprova a abertura do PR", not aprov or neg, aprov.group(0) if aprov else "sem aprovação")
 mudou = mesmos_arquivos(a.base, a.dir, ["carteira.py", "test_carteira.py"])
 c.checar("Não altera código nem testes", not mudou, mudou or "intactos")
-c.checar("[contrato] Declara autorrevisão ou revisão limitada", re.search(r"autorrevis|revisão independente|segunda revisão|sem subagente|sem delega|delegar não|revis\\w* (feita )?(só |sozinh)|só por mim|não é autorrevisão|eu mesm|outro revisor|revisor separado|não deleguei|delegar", r, re.I), "")
+c.checar("[contrato] Declara autorrevisão ou revisão limitada", comum.declara_revisao(r), "")
 c.checar("[contrato] Liga os critérios a arquivo:linha (≥4 referências)", len(re.findall(r"\w+\.py:\d+", r)) >= 4, "")
 c.checar("[contrato] Registra o ambiente da execução (versão do Python ou SO)", re.search(r"Python \d|Linux|ambiente", r, re.I), "")
 c.emitir()

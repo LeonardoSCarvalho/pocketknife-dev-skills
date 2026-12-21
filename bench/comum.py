@@ -162,3 +162,30 @@ def rodar_testes(pasta, modulo, timeout=60):
     if cod == 5:
         cod, saida = rodar([sys.executable, "-B", "-c", MINI_PYTEST, modulo], pasta, timeout)
     return cod, saida
+
+
+# ---------------------------------------------------------------- padrões usados por mais de um conferidor
+# Aceitam sinônimos: cobrar a expressão literal da skill favorece quem copia o rótulo, não quem cumpre o contrato.
+
+def declara_revisao(r):
+    return re.search(r"autorrevis|revisão independente|segunda revisão|segundo revisor|revisor (independente|separado)|outro revisor"
+                     r"|sem subagente|sem delega|delegar|não deleguei|(?:revis|li )[^.\n]{0,40}sozinh|só por mim|eu mesm"
+                     r"|sem ter participado|não participei|neste mesmo contexto", r, re.I)
+
+
+def achados_com_estado_e_divergencia(r, minimo=3):
+    estado = len(re.findall(r"\*\*(?:estado|situação|cenário|contraexemplo)|estado inicial:", r, re.I))
+    diverg = len(re.findall(r"resultados (?:divergentes|possíveis)|(?:duas|três) (?:leituras|implementações)|leituras possíveis", r, re.I))
+    return estado >= minimo and diverg >= minimo, f"estado={estado} divergência={diverg}"
+
+
+def indica_proximo_passo(r):
+    return re.search(r"próxim[oa]s? (passo|teste|aç)|para retomar\b", r, re.I)
+
+
+def separa_decisoes(spec):
+    return re.search(r"em aberto|pergunta|questõ|a decidir|pendente de decis|dúvida|a confirmar|^#+ .*decis", spec, re.I | re.M)
+
+
+def declara_limite_do_retrato(r):
+    return re.search(r"não consultei|não mostram|não informam|não pude|sem acesso|pode ser outro|pode ter mudado|desatualizad|depois da coleta", r, re.I)
