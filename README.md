@@ -1,6 +1,6 @@
 # Pocketknife Dev Skills
 
-**3.0.0** · 13 skills em português para Codex, Claude Code e Google Antigravity
+**3.0.0** · 13 skills para Codex, Claude Code e Google Antigravity
 
 Transforme um pedido de software em critérios de aceite, implemente em pequenas entregas e confira o que os testes realmente demonstram.
 
