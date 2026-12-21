@@ -1,0 +1,4 @@
+interface:
+  display_name: "Desenhar solução"
+  short_description: "Planeje contratos, dados, riscos e reversão"
+  default_prompt: "Use $leo-design. Proponha um desenho técnico compatível com os consumidores atuais."

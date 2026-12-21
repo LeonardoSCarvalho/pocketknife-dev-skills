@@ -1,0 +1,4 @@
+interface:
+  display_name: "Definir padrões"
+  short_description: "Extraia convenções do código de cada módulo"
+  default_prompt: "Use $leo-definir-padroes. Descubra quais padrões valem no módulo em que vou trabalhar."

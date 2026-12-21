@@ -1,0 +1,4 @@
+interface:
+  display_name: "Criar tarefas"
+  short_description: "Planeje entregas e confira dependências e cobertura"
+  default_prompt: "Use $leo-criar-tarefas. Prepare uma prévia de cartões por resultado verificável."

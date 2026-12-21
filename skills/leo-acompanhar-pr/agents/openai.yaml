@@ -1,0 +1,4 @@
+interface:
+  display_name: "Acompanhar PR"
+  short_description: "Reconcilie checagens, revisões e eventos de um PR"
+  default_prompt: "Use $leo-acompanhar-pr. Resuma as checagens e revisões disponíveis para a revisão atual."

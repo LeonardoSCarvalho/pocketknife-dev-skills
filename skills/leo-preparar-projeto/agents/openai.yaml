@@ -1,0 +1,4 @@
+interface:
+  display_name: "Preparar projeto"
+  short_description: "Diagnostique o projeto e meça o estado inicial"
+  default_prompt: "Use $leo-preparar-projeto. Levante um fluxo demonstrável e rode uma checagem local segura."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Especificar"
+  short_description: "Converta o pedido em requisitos e critérios de aceite"
+  default_prompt: "Use $leo-especificar. Especifique o comportamento pedido com exemplos nos limites."
