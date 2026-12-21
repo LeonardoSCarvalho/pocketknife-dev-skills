@@ -1,4 +1,0 @@
-interface:
-  display_name: "Implementar"
-  short_description: "Entregue fatias verticais com testes por critério"
-  default_prompt: "Use $leo-implementar. Implemente a primeira fatia e demonstre os critérios atendidos."

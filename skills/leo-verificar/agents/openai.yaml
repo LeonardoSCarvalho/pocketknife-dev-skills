@@ -1,4 +1,0 @@
-interface:
-  display_name: "Verificar entrega"
-  short_description: "Confira provas, testes e regressões por critério"
-  default_prompt: "Use $leo-verificar. Revise a mudança e indique quais critérios ainda carecem de prova."

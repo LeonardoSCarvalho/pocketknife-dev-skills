@@ -1,4 +1,4 @@
-"""Copia somente os recursos conhecidos, sem substituir instalações anteriores."""
+"""Instala Pocketknife Dev Skills sem substituir instalações anteriores."""
 
 import argparse
 from pathlib import Path
@@ -6,22 +6,22 @@ import sys
 
 
 SKILLS = (
-    "leo-preparar-projeto",
-    "leo-definir-padroes",
-    "leo-especificar",
-    "leo-revisar-spec",
-    "leo-design",
-    "leo-registrar-adr",
-    "leo-criar-tarefas",
-    "leo-implementar",
-    "leo-testar-limites",
-    "leo-verificar",
-    "leo-acompanhar-pr",
-    "leo-retomar",
-    "leo-aprender",
+    "pocketknife-preparar-projeto",
+    "pocketknife-definir-padroes",
+    "pocketknife-especificar",
+    "pocketknife-revisar-spec",
+    "pocketknife-design",
+    "pocketknife-registrar-adr",
+    "pocketknife-criar-tarefas",
+    "pocketknife-implementar",
+    "pocketknife-testar-limites",
+    "pocketknife-verificar",
+    "pocketknife-acompanhar-pr",
+    "pocketknife-retomar",
+    "pocketknife-aprender",
 )
-FERRAMENTAS = {"leo-especificar", "leo-criar-tarefas", "leo-implementar",
-               "leo-verificar", "leo-aprender"}
+FERRAMENTAS = {"pocketknife-especificar", "pocketknife-criar-tarefas", "pocketknife-implementar",
+               "pocketknife-verificar", "pocketknife-aprender"}
 PACOTE = Path(__file__).resolve().parent / "skills"
 
 
@@ -77,8 +77,8 @@ def instalar(pastas, nomes):
     for nome in nomes:
         itens = [(nome, "SKILL.md"), (nome, "agents/openai.yaml")]
         if nome in FERRAMENTAS:
-            itens += [("leo-verificar", "references/formato.md"),
-                      ("leo-verificar", "scripts/leo.py")]
+            itens += [("pocketknife-verificar", "references/formato.md"),
+                      ("pocketknife-verificar", "scripts/pocketknife.py")]
         for origem, relativo in itens:
             fonte = PACOTE / origem / relativo
             conferir_caminho(fonte.parent)
@@ -95,7 +95,7 @@ def instalar(pastas, nomes):
             alvo.parent.mkdir(exist_ok=True)
             with alvo.open("xb") as arquivo:
                 arquivo.write(dados)
-    print(f"Instalação concluída em {len(pastas)} pasta(s), com {len(nomes)} skill(s) por pasta")
+    print(f"Pocketknife Dev Skills instalado em {len(pastas)} pasta(s), com {len(nomes)} skill(s) por pasta")
 
 
 if __name__ == "__main__":

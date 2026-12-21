@@ -1,0 +1,4 @@
+interface:
+  display_name: "Desenhar solução · Pocketknife Dev Skills"
+  short_description: "Planeje contratos, dados, riscos e reversão"
+  default_prompt: "Use $pocketknife-design. Proponha um desenho técnico compatível com os consumidores atuais."

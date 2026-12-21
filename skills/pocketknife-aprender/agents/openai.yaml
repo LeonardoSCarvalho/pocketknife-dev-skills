@@ -1,0 +1,4 @@
+interface:
+  display_name: "Registrar lições · Pocketknife Dev Skills"
+  short_description: "Separe hipóteses de lições recorrentes no projeto"
+  default_prompt: "Use $pocketknife-aprender. Verifique se a lição se repete em funcionalidades diferentes."

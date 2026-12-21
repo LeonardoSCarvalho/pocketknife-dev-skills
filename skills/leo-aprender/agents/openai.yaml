@@ -1,4 +1,0 @@
-interface:
-  display_name: "Registrar lições"
-  short_description: "Separe hipóteses de lições recorrentes no projeto"
-  default_prompt: "Use $leo-aprender. Verifique se a lição se repete em funcionalidades diferentes."

@@ -1,4 +1,4 @@
-"""Exercita o pacote em diretórios temporários, sem dependências de terceiros."""
+"""Exercita Pocketknife Dev Skills em diretórios temporários, sem dependências de terceiros."""
 
 import hashlib
 import os
@@ -14,12 +14,12 @@ from instalar import FERRAMENTAS, SKILLS
 
 RAIZ = Path(__file__).resolve().parent
 PYTHON = [sys.executable, "-B"]
-FERRAMENTA = Path("scripts/leo.py")
+FERRAMENTA = Path("scripts/pocketknife.py")
 
 
 class Pacote(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(prefix="hero dev skills ")
+        temp = tempfile.TemporaryDirectory(prefix="pocketknife-dev-skills ")
         self.addCleanup(temp.cleanup)
         self.temp = Path(temp.name).resolve()
         self.casa = self.temp / "pessoal"
@@ -27,7 +27,7 @@ class Pacote(unittest.TestCase):
         self.projeto = self.temp / "notas"
         shutil.copytree(RAIZ / "exemplo", self.projeto)
         self.pasta = self.projeto / "docs/specs/notas"
-        self.versao = RAIZ / "skills/leo-verificar" / FERRAMENTA
+        self.versao = RAIZ / "skills/pocketknife-verificar" / FERRAMENTA
         self.ambiente = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         self.ambiente.update(HOME=str(self.casa), USERPROFILE=str(self.casa),
                              GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
@@ -61,11 +61,28 @@ class Pacote(unittest.TestCase):
             for item in ("SKILL.md", "agents/openai.yaml"):
                 self.assertEqual((alvo / nome / item).read_bytes(),
                                  (RAIZ / "skills" / nome / item).read_bytes())
-        self.versao = alvo / "leo-verificar" / FERRAMENTA
+        self.versao = alvo / "pocketknife-verificar" / FERRAMENTA
         self.executar(*PYTHON, "-m", "unittest", "-v")
         for comando in ("spec", "tarefas", "base", "provas", "final"):
             self.validar(comando)
         self.validar("licoes", "docs/lessons.md")
+
+    def test_migracao(self):
+        alvo = self.temp / "skills"
+        anterior = alvo / "anterior-verificar/SKILL.md"
+        anterior.parent.mkdir(parents=True)
+        anterior.write_bytes(b"original")
+        instalar = [*PYTHON, RAIZ / "instalar.py", alvo]
+        self.executar(*instalar, "--skill", anterior.parent.name, codigo=2)
+        self.executar(*instalar)
+        self.assertEqual(anterior.read_bytes(), b"original")
+        self.assertEqual({d.name for d in alvo.iterdir()}, {*SKILLS, anterior.parent.name})
+        self.assertEqual(len(set(SKILLS)), 13)
+        for nome in SKILLS:
+            self.assertTrue(nome.startswith("pocketknife-"))
+            pasta = alvo / nome
+            self.assertIn(f"name: {nome}", (pasta / "SKILL.md").read_text(encoding="utf-8").splitlines())
+            self.assertIn(f"${nome}", (pasta / "agents/openai.yaml").read_text(encoding="utf-8"))
 
     def test_individual(self):
         for nome in sorted(FERRAMENTAS):
@@ -76,7 +93,7 @@ class Pacote(unittest.TestCase):
             self.assertTrue((alvo / nome / "references/formato.md").is_file())
 
     def test_preserva_anterior(self):
-        antigo = self.temp / "skills/leo-verificar/SKILL.md"
+        antigo = self.temp / "skills/pocketknife-verificar/SKILL.md"
         antigo.parent.mkdir(parents=True)
         antigo.write_bytes(b"v1")
         self.executar(*PYTHON, RAIZ / "instalar.py", antigo.parent.parent, codigo=1)
@@ -104,7 +121,7 @@ class Pacote(unittest.TestCase):
                 self.validar("final")
 
     def test_conflito_em_lote(self):
-        antigo = self.casa / ".gemini/config/skills/leo-implementar/SKILL.md"
+        antigo = self.casa / ".gemini/config/skills/pocketknife-implementar/SKILL.md"
         antigo.parent.mkdir(parents=True)
         antigo.write_bytes(b"v1")
         cmd = [*PYTHON, RAIZ / "instalar.py"]
@@ -119,7 +136,7 @@ class Pacote(unittest.TestCase):
 
     def test_links_na_instalacao(self):
         cmd = [*PYTHON, RAIZ / "instalar.py", "--agente", "todos"]
-        for caminho in [".claude", ".claude/skills", ".claude/skills/leo-design"]:
+        for caminho in [".claude", ".claude/skills", ".claude/skills/pocketknife-design"]:
             raiz = self.temp / caminho.replace("/", "-")
             link = raiz / caminho
             link.parent.mkdir(parents=True)

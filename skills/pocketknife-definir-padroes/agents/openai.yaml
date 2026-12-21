@@ -1,0 +1,4 @@
+interface:
+  display_name: "Definir padrões · Pocketknife Dev Skills"
+  short_description: "Extraia convenções do código de cada módulo"
+  default_prompt: "Use $pocketknife-definir-padroes. Descubra quais padrões valem no módulo em que vou trabalhar."

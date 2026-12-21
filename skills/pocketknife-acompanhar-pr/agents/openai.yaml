@@ -1,0 +1,4 @@
+interface:
+  display_name: "Acompanhar PR · Pocketknife Dev Skills"
+  short_description: "Reconcilie checagens, revisões e eventos de um PR"
+  default_prompt: "Use $pocketknife-acompanhar-pr. Resuma as checagens e revisões disponíveis para a revisão atual."

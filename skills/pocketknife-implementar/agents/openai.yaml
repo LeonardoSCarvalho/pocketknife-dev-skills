@@ -1,0 +1,4 @@
+interface:
+  display_name: "Implementar · Pocketknife Dev Skills"
+  short_description: "Entregue fatias verticais com testes por critério"
+  default_prompt: "Use $pocketknife-implementar. Implemente a primeira fatia e demonstre os critérios atendidos."

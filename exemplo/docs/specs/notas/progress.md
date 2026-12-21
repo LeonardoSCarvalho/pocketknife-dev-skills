@@ -1,4 +1,4 @@
-# Notas curtas
+# Notas curtas · Exemplo de Pocketknife Dev Skills
 
 T1 e T2 exercitadas com banco temporário novo para cada caso.
 Os três testes de `python3 -B -m unittest -v` em `exemplo` passaram na base registrada em proofs.md.

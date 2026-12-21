@@ -1,4 +1,0 @@
-interface:
-  display_name: "Registrar decisão"
-  short_description: "Documente uma decisão de arquitetura já tomada"
-  default_prompt: "Use $leo-registrar-adr. Registre a decisão confirmada e as opções que foram avaliadas."

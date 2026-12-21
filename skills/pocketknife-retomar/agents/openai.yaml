@@ -1,0 +1,4 @@
+interface:
+  display_name: "Retomar trabalho · Pocketknife Dev Skills"
+  short_description: "Reconcilie progresso, Git e testes após uma pausa"
+  default_prompt: "Use $pocketknife-retomar. Reconstrua o estado da entrega e encontre o próximo teste útil."

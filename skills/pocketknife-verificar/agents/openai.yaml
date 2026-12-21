@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verificar entrega · Pocketknife Dev Skills"
+  short_description: "Confira provas, testes e regressões por critério"
+  default_prompt: "Use $pocketknife-verificar. Revise a mudança e indique quais critérios ainda carecem de prova."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Especificar · Pocketknife Dev Skills"
+  short_description: "Converta o pedido em requisitos e critérios de aceite"
+  default_prompt: "Use $pocketknife-especificar. Especifique o comportamento pedido com exemplos nos limites."

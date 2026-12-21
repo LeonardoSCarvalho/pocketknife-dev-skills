@@ -1,4 +1,0 @@
-interface:
-  display_name: "Revisar especificação"
-  short_description: "Encontre ambiguidades com contraexemplos"
-  default_prompt: "Use $leo-revisar-spec. Teste os critérios da especificação com contraexemplos concretos."

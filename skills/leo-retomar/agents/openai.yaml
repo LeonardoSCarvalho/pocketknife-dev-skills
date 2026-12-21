@@ -1,4 +1,0 @@
-interface:
-  display_name: "Retomar trabalho"
-  short_description: "Reconcilie progresso, Git e testes após uma pausa"
-  default_prompt: "Use $leo-retomar. Reconstrua o estado da entrega e encontre o próximo teste útil."

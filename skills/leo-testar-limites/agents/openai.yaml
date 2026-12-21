@@ -1,4 +1,0 @@
-interface:
-  display_name: "Testar limites"
-  short_description: "Exercite concorrência e falhas em ambiente isolado"
-  default_prompt: "Use $leo-testar-limites. Teste repetições e falhas simuladas sem alcançar serviços reais."

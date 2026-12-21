@@ -1,0 +1,4 @@
+interface:
+  display_name: "Preparar projeto · Pocketknife Dev Skills"
+  short_description: "Diagnostique o projeto e meça o estado inicial"
+  default_prompt: "Use $pocketknife-preparar-projeto. Levante um fluxo demonstrável e rode uma checagem local segura."

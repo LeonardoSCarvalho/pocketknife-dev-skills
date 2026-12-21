@@ -1,0 +1,4 @@
+interface:
+  display_name: "Testar limites · Pocketknife Dev Skills"
+  short_description: "Exercite concorrência e falhas em ambiente isolado"
+  default_prompt: "Use $pocketknife-testar-limites. Teste repetições e falhas simuladas sem alcançar serviços reais."

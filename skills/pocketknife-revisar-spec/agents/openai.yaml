@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revisar especificação · Pocketknife Dev Skills"
+  short_description: "Encontre ambiguidades com contraexemplos"
+  default_prompt: "Use $pocketknife-revisar-spec. Teste os critérios da especificação com contraexemplos concretos."

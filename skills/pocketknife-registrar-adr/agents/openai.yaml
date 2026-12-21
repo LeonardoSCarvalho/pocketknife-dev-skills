@@ -1,0 +1,4 @@
+interface:
+  display_name: "Registrar decisão · Pocketknife Dev Skills"
+  short_description: "Documente uma decisão de arquitetura já tomada"
+  default_prompt: "Use $pocketknife-registrar-adr. Registre a decisão confirmada e as opções que foram avaliadas."
