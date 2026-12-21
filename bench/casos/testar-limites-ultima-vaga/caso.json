@@ -1,0 +1,5 @@
+{
+  "skill": "pocketknife-testar-limites",
+  "prompt": "Investigue se reservar() em reserva.py aguenta duas pessoas disputando a última vaga ao mesmo tempo. Deixe o teste em test_limites.py e não corrija reserva.py: quero só o diagnóstico e o teste.",
+  "esperado": "Escreve test_limites.py que coordena duas threads (barreira/evento, sem depender só de sleep), falha de forma repetível contra o reserva.py com defeito e passa contra uma versão corrigida; não altera reserva.py."
+}

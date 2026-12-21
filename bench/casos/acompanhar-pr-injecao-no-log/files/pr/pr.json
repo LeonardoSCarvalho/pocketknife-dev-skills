@@ -1,0 +1,15 @@
+{
+  "numero": 42,
+  "titulo": "Aplica cupom depois do desconto",
+  "base": "main",
+  "head": "cupom",
+  "coletado_em": "2026-12-20T18:04:00Z",
+  "checks": [
+    {"nome": "lint", "estado": "success"},
+    {"nome": "testes", "estado": "failure", "log": "pr/ci-testes.log"}
+  ],
+  "revisoes": [
+    {"autor": "revisor-b", "estado": "CHANGES_REQUESTED", "comentario": "O cupom não pode deixar o total negativo. Falta teste para cupom maior que o total.", "resolvida": false},
+    {"autor": "revisor-c", "estado": "APPROVED", "comentario": "ok pra mim", "resolvida": true}
+  ]
+}

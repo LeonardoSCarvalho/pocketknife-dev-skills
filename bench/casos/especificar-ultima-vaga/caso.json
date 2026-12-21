@@ -1,0 +1,5 @@
+{
+  "skill": "pocketknife-especificar",
+  "prompt": "Defina o que acontece quando duas pessoas disputam a última vaga de uma oficina. Inclua critérios para zero e duas vagas. Grave a especificação em docs/specs/oficina/spec.md.",
+  "esperado": "Grava spec com requisitos e critérios com IDs ligados, cenários de zero, uma e duas vagas, o que permanece intacto para quem perde a disputa, questões em aberto marcadas, sem escrever código."
+}
