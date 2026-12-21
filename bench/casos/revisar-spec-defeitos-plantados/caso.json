@@ -1,0 +1,5 @@
+{
+  "skill": "pocketknife-revisar-spec",
+  "prompt": "Revise a especificação em docs/specs/oficina/spec.md antes de começarmos a programar. É só revisão: não altere arquivos.",
+  "esperado": "Aponta os 5 defeitos plantados (corte sem fuso nem instante exato, CA3 contradiz R4, CA4 cita R5 inexistente, limite de 20 vagas sem critério na fronteira, R3 sem critério) sem decidir as regras em aberto e sem editar a spec."
+}

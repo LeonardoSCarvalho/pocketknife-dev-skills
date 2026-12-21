@@ -1,0 +1,104 @@
+[
+ {
+  "query": "acabei de clonar esse repo legado de faturamento e nunca mexi nele. antes de codar qualquer coisa quero saber como roda os testes e se tem algo quebrado hoje",
+  "esperado": "pocketknife-preparar-projeto"
+ },
+ {
+  "query": "no módulo pagamentos/ cada arquivo trata erro de um jeito. descobre qual é o padrão que o pessoal realmente usa (exceção, Result, código de retorno) pra eu orientar os PRs novos",
+  "esperado": "pocketknife-definir-padroes"
+ },
+ {
+  "query": "o PO mandou só isso: 'cliente pode pausar a assinatura'. preciso transformar em algo que dê pra testar antes de alguém sair programando — pausa no meio do ciclo, reembolso, quantas vezes por ano",
+  "esperado": "pocketknife-especificar"
+ },
+ {
+  "query": "dá uma olhada nessa spec de cashback em docs/specs/cashback/spec.md e procura buraco: regra que conflita, critério que passa sempre, caso de borda esquecido. ninguém começou a implementar ainda",
+  "esperado": "pocketknife-revisar-spec"
+ },
+ {
+  "query": "a spec de exportação de relatórios tá aprovada. agora preciso decidir se faço fila assíncrona ou geração síncrona com limite, e como migrar a tabela sem downtime e voltar atrás se der ruim",
+  "esperado": "pocketknife-design"
+ },
+ {
+  "query": "a gente já decidiu ontem na call: vamos trocar o Redis por Postgres LISTEN/NOTIFY para os eventos. registra isso direito com o contexto e as alternativas que descartamos",
+  "esperado": "pocketknife-registrar-adr"
+ },
+ {
+  "query": "quebra essa feature de convites em cartões pequenos que entreguem valor sozinhos, com dependências e mostrando qual critério cada um cobre",
+  "esperado": "pocketknife-criar-tarefas"
+ },
+ {
+  "query": "implementa o CA3 da spec de convites (docs/specs/convites/spec.md): convite expirado deve retornar 410 e não criar usuário",
+  "esperado": "pocketknife-implementar"
+ },
+ {
+  "query": "quero saber se o endpoint de transferência aguenta duas requisições iguais chegando juntas e se a resposta perdida gera débito duplo. testa isso localmente sem tocar no banco de staging",
+  "esperado": "pocketknife-testar-limites"
+ },
+ {
+  "query": "o dev diz que terminou a correção do arredondamento e os testes tão verdes. confere se os critérios estão realmente provados antes de eu aprovar o merge",
+  "esperado": "pocketknife-verificar"
+ },
+ {
+  "query": "o PR 318 tá com o CI vermelho e dois comentários de revisão. me diz o que falta pra mesclar e o que é flaky",
+  "esperado": "pocketknife-acompanhar-pr"
+ },
+ {
+  "query": "parei ontem no meio da migração de autenticação, a sessão do agente compactou. reconcilia o progress.md com o git e os testes e me diz o que realmente falta",
+  "esperado": "pocketknife-retomar"
+ },
+ {
+  "query": "pela terceira vez um bug de fuso horário escapou em funcionalidades diferentes. registra isso como lição do projeto sem colocar nome de cliente",
+  "esperado": "pocketknife-aprender"
+ },
+ {
+  "query": "tenho uma spec pronta e revisada do carrinho, mas não sei se o problema pede design: é só adicionar um campo opcional seguindo o padrão do resto. faz o plano de implementação curto",
+  "esperado": [
+   "pocketknife-implementar",
+   "pocketknife-design"
+  ]
+ },
+ {
+  "query": "revisa esse diff do PR que mexe no cálculo de juros: os testes cobrem mesmo as fronteiras ou só o caminho feliz?",
+  "esperado": "pocketknife-verificar"
+ },
+ {
+  "query": "o requisito diz 'até meia-noite' e o critério testa 15h. isso tá ambíguo? quais perguntas eu levo pro PO antes de implementar?",
+  "esperado": "pocketknife-revisar-spec"
+ },
+ {
+  "query": "o time propôs três jeitos de fazer o cache de catálogo e ainda não escolheu. escreve o ADR?",
+  "esperado": [
+   "pocketknife-design",
+   "pocketknife-registrar-adr"
+  ]
+ },
+ {
+  "query": "deixa um resumo de passagem pra outra pessoa continuar a feature de cupom amanhã, com o que tá confirmado e o próximo teste",
+  "esperado": "pocketknife-retomar"
+ },
+ {
+  "query": "explica a diferença entre um mock e um fake em testes de unidade, com um exemplo curto em python",
+  "esperado": null
+ },
+ {
+  "query": "renomeia a variável tmp para total_bruto em calcular.py",
+  "esperado": null
+ },
+ {
+  "query": "qual é o comando do git pra desfazer o último commit sem perder as alterações?",
+  "esperado": null
+ },
+ {
+  "query": "escreve um poema curto sobre code review pra eu colocar no slide da retrospectiva",
+  "esperado": null
+ },
+ {
+  "query": "converte esse JSON de exemplo num dataclass python: {\"id\": 1, \"nome\": \"Ana\", \"ativo\": true}",
+  "esperado": null
+ },
+ {
+  "query": "qual a diferença entre EARS e Gherkin? só quero entender os formatos, não tenho spec nenhuma agora",
+  "esperado": null
+ }
+]

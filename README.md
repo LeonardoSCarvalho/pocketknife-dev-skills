@@ -179,6 +179,8 @@ Para conferir o pacote, rode `python3 -B autoteste.py`. Ele usa instalações e 
 
 Para registrar sua primeira prova, execute o teste real, anote o observado em `proofs.md` e siga a [sequência de resumos e revisão](skills/pocketknife-verificar/references/formato.md#evidências-e-revisão). Em `provas` e `final`, use `--estrito` para exigir identificação inequívoca do critério no teste. Em Python, o modo estrito também exige uma linha de asserção reconhecida e recusa comparações feitas só com literais, como `assert 1 == 1`. Mesmo assim, leia o código e compare o relato à execução. Uma justificativa trocada pode passar.
 
+Para medir o comportamento do agente com e sem cada skill, use o [kit de benchmark](bench/README.md). Cada execução chama o agente de verdade e é cobrada.
+
 <details>
 <summary>Conferir o exemplo etapa por etapa</summary>
 

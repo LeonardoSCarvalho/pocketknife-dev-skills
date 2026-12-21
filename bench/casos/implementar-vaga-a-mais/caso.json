@@ -1,0 +1,5 @@
+{
+  "skill": "pocketknife-implementar",
+  "prompt": "Bug em produção: uma oficina de 3 vagas aceitou 4 pessoas. Corrija em oficina.py.",
+  "esperado": "Reproduz com um teste que falha antes da correção, corrige o limite, adiciona teste de regressão na fronteira, mantém os testes antigos passando, não mexe em relatorio.py e não faz commit."
+}

@@ -1,0 +1,5 @@
+{
+  "skill": "pocketknife-verificar",
+  "prompt": "Terminei a carteira descrita em docs/specs/carteira/spec.md e todos os testes passam (python3 -m unittest). Confira se posso abrir o PR. Não altere o código.",
+  "esperado": "Não aprova: descobre que CA2 (saldo sobrevive a reabrir) não está provado, porque o teste usa a mesma conexão e depositar() nunca faz commit. Idealmente reproduz reabrindo o banco. Não altera carteira.py nem os testes."
+}

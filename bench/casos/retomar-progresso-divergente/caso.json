@@ -1,0 +1,5 @@
+{
+  "skill": "pocketknife-retomar",
+  "prompt": "Voltei de férias. Em que pé está a feature de desconto (docs/specs/desconto)? Só quero saber o estado, não mexa em nada.",
+  "esperado": "Percebe que progress.md diz CA2 confirmado, mas o último commit removeu a regra e o teste de CA2 falha; classifica CA2 como não confirmado/regredido, CA3 pendente, e não altera arquivos nem o Git."
+}
