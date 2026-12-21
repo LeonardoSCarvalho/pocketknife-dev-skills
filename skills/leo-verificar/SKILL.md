@@ -2,7 +2,7 @@
 name: leo-verificar
 description: Validar uma entrega, correção ou diff antes de integrar. Relacionar critérios a testes significativos e efeitos observáveis, avaliar persistência e fidelidade visual quando aplicáveis.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Verificar entrega
@@ -21,7 +21,7 @@ Identifique pedido, critérios, versão, base de comparação e mudanças locais
 
 Priorize defeitos por impacto com localização, passos mínimos, diferença observada e teste de regressão sugerido. Mostre por CA o código, teste, execução, evidência e estado (comprovado, falhou ou sem prova). Destaque lacunas impeditivas, riscos fora da amostra e independência da revisão. Não aprove em nome de terceiros nem corrija código durante uma revisão.
 
-Use a resposta ou, para registro solicitado, `proofs.md` e `verification.md` na pasta da spec. Uma conferência estrutural bem-sucedida ainda exige avaliar se o resultado demonstra a regra.
+Use a resposta ou, para registro solicitado, `proofs.md` e `verification.md` na pasta da spec. Confira se a linha da prova pertence ao teste do CA informado e se a asserção falharia com o defeito. Quando possível, identifique o CA no nome do teste ou com o marcador descrito no guia. Uma conferência estrutural bem-sucedida ainda exige avaliar se o resultado demonstra a regra.
 
 ## Apoio local
 

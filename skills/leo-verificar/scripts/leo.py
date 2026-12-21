@@ -1,6 +1,7 @@
 """Conferências locais de Hero Dev Skills. Só lê arquivos e o Git local."""
 
 import argparse
+import ast
 import hashlib
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import re
 import subprocess
 import sys
 import unicodedata
+import unittest
 
 
 class Invalido(ValueError):
@@ -31,7 +33,7 @@ def ler(caminho):
     return caminho.read_bytes().decode("utf-8-sig")
 
 
-def secoes(caminho, nomes):
+def secoes(caminho, nomes, criterios=None):
     dados = {}
     atual = None
     titulo = False
@@ -51,6 +53,8 @@ def secoes(caminho, nomes):
                    f"{onde} — conteúdo inválido")
             dados[atual].append((onde, linha))
     for nome in nomes:
+        if criterios and nome in {"Provas", "Resultados"} and not dados.get(nome):
+            raise Invalido(f"{nome} ausentes para " + ", ".join(sorted(criterios)))
         exigir(dados.get(nome), f"{caminho.name} — seção ausente ou vazia: {nome}")
     return dados
 
@@ -74,6 +78,8 @@ def conferir_textos(itens, inicio=0):
 
 def referencias(chave, lista, destinos):
     ids = [x.strip() for x in lista.split(",")]
+    desconhecidos = sorted(x for x in set(ids) - destinos.keys() if re.fullmatch(r"[A-Z]+\d+", x))
+    exigir(not desconhecidos, f"{chave} — IDs desconhecidos: " + ", ".join(desconhecidos))
     exigir(len(ids) == len(set(ids)) and set(ids) <= destinos.keys(),
            f"{chave} — referência ausente, desconhecida ou repetida")
     return set(ids)
@@ -151,11 +157,67 @@ def localizar(raiz, ref):
     return nome, caminho
 
 
-def provas(pasta, criterios, raiz, calcular):
+def conferir_ids(itens, criterios, secao):
+    faltam = sorted(criterios.keys() - itens.keys())
+    sobram = sorted(itens.keys() - criterios.keys())
+    exigir(not faltam, f"{secao} — faltam " + ", ".join(faltam))
+    exigir(not sobram, f"{secao} — IDs desconhecidos: " + ", ".join(sobram))
+
+
+def assercao_python(no):
+    if isinstance(no, ast.Assert):
+        return not isinstance(no.test, ast.Constant)
+    if isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute):
+        nome = no.func.attr
+        return nome.startswith("assert") and hasattr(unittest.TestCase, nome)
+    return False
+
+
+def conferir_vinculo(ca, caminho, numero, teste, estrito):
+    """Lê IDs declarados sem importar nem executar o teste."""
+    texto = ler(caminho)
+    linha = texto.splitlines()[numero - 1]
+    if teste:
+        exigir(not linha.lstrip().startswith(("#", "//")), f"{ca} — teste aponta para comentário")
+    declaracoes = []
+    marca = re.search(r"(?:#|//)\s*criterios:\s*(CA[1-9]\d*(?:\s*,\s*CA[1-9]\d*)*)\s*$",
+                      linha, re.I)
+    if marca:
+        declaracoes.append({x.strip().upper() for x in marca[1].split(",")})
+    if teste and caminho.suffix == ".py":
+        tem_assercao = False
+        try:
+            arvore = ast.parse(texto)
+        except (SyntaxError, ValueError, RecursionError):
+            print(f"{ca} — não foi possível analisar a função Python", file=sys.stderr)
+        else:
+            for no in ast.walk(arvore):
+                if assercao_python(no) and no.lineno <= numero <= no.end_lineno:
+                    tem_assercao = True
+                if (isinstance(no, (ast.FunctionDef, ast.AsyncFunctionDef))
+                        and no.name.startswith("test") and no.lineno <= numero <= no.end_lineno):
+                    ids = {x.upper() for x in no.name.split("_") if re.fullmatch(r"ca[1-9]\d*", x, re.I)}
+                    if ids:
+                        declaracoes.append(ids)
+        if not tem_assercao:
+            aviso = f"{ca} — asserção Python não reconhecida nessa linha"
+            exigir(not estrito, aviso)
+            print(aviso, file=sys.stderr)
+    origem = "teste" if teste else "implementação"
+    for ids in declaracoes:
+        exigir(ca in ids, f"{ca} — {origem} declara " + ", ".join(sorted(ids)))
+    if teste and {ca} not in declaracoes:
+        motivo = "vínculo compartilhado" if declaracoes else "vínculo não verificado"
+        aviso = f"{ca} — {motivo}. Confira a asserção e indique o ID na linha do teste"
+        exigir(not estrito, aviso)
+        print(aviso, file=sys.stderr)
+
+
+def provas(pasta, criterios, raiz, calcular, estrito=False):
     exigir(pasta.is_relative_to(raiz), "A pasta precisa estar dentro da raiz do projeto")
-    dados = secoes(pasta / "proofs.md", ["Base", "Ambiente", "Provas"])
+    dados = secoes(pasta / "proofs.md", ["Base", "Ambiente", "Provas"], criterios)
     itens = registros(dados["Provas"], "CA", 7)
-    exigir(itens.keys() == criterios.keys(), "Provas e critérios divergem")
+    conferir_ids(itens, criterios, "Provas")
     conferir_textos(itens)
     unico(dados, "Ambiente")
     arquivos = {"doc/spec": pasta / "spec.md"}
@@ -172,6 +234,8 @@ def provas(pasta, criterios, raiz, calcular):
             exigir(caminho not in {pasta / "proofs.md", pasta / "verification.md"},
                    "Use referências externas ao relatório e às provas")
             arquivos["src/" + nome] = caminho
+            if not calcular:
+                conferir_vinculo(ca, caminho, int(ref.rpartition(":")[2]), ref == teste, estrito)
     informado = unico(dados, "Base")
     exigir(re.fullmatch(r"calcular|[0-9a-f]{64}", informado), "Use calcular ou o resumo da base")
     corpo = ler(pasta / "proofs.md").splitlines()
@@ -189,11 +253,12 @@ def provas(pasta, criterios, raiz, calcular):
 
 
 def final(pasta, criterios, digest):
-    dados = secoes(pasta / "verification.md", ["Provas", "Revisão", "Resultados", "Lacunas", "Parecer"])
+    dados = secoes(pasta / "verification.md",
+                   ["Provas", "Revisão", "Resultados", "Lacunas", "Parecer"], criterios)
     exigir(unico(dados, "Provas") == digest, "Relatório desatualizado para estas provas")
     exigir(unico(dados, "Revisão") in {"autorrevisão", "independente"}, "Indique o tipo de revisão")
     itens = registros(dados["Resultados"], "CA", 3)
-    exigir(itens.keys() == criterios.keys(), "Resultados e critérios divergem")
+    conferir_ids(itens, criterios, "Resultados")
     conferir_textos(itens)
     for ca, (estado, motivo) in itens.items():
         exigir(estado == "comprovado", f"{ca} — resultado sem comprovação")
@@ -287,14 +352,22 @@ def licoes(arquivo):
         print(chave, len(vistos), "candidata" if len(vistos) == 1 else "recorrente, conferir provas")
 
 
+class Argumentos(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "Argumentos inválidos. Consulte python3 leo.py --help\n")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = Argumentos(description=__doc__, allow_abbrev=False)
     comandos = parser.add_subparsers(dest="acao", required=True)
     for nome in ("spec", "tarefas", "base", "provas", "final"):
         sub = comandos.add_parser(nome)
         sub.add_argument("pasta", type=Path, help="Pasta da funcionalidade")
         if nome in {"base", "provas", "final"}:
             sub.add_argument("--raiz", type=Path, default=Path.cwd(), help="Raiz do projeto")
+        if nome in {"provas", "final"}:
+            sub.add_argument("--estrito", action="store_true",
+                             help="Exigir ID inequívoco e, em Python, asserção reconhecida")
     sub = comandos.add_parser("testes")
     alvo = sub.add_mutually_exclusive_group(required=True)
     alvo.add_argument("--indice", action="store_true")
@@ -315,9 +388,11 @@ def main():
             if args.acao == "tarefas":
                 print("Ordem possível:", *ordem)
         if args.acao in {"base", "provas", "final"}:
-            digest = provas(pasta, criterios, args.raiz.resolve(), args.acao == "base")
+            digest = provas(pasta, criterios, args.raiz.resolve(), args.acao == "base",
+                            getattr(args, "estrito", False))
             if args.acao == "final":
                 final(pasta, criterios, digest)
+                print("Revise manualmente a implementação, as asserções, as observações e as justificativas.")
             else:
                 print(digest)
                 return

@@ -2,7 +2,7 @@
 name: leo-criar-tarefas
 description: Decompor uma funcionalidade em tarefas verticais com dependências, cobertura de critérios e prévia local de cartões para planejamento.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Criar tarefas
@@ -18,6 +18,6 @@ Grave apenas documentação solicitada, no lugar existente ou em `docs/specs/<no
 
 ## Apoio local
 
-Para o formato do pacote, consulte `references/formato.md` e use `scripts/leo.py` (tarefas) a partir da pasta desta skill ou, se necessário, da pasta vizinha `leo-verificar`. Se faltarem ou o projeto usar outro formato, confira manualmente e indique a limitação.
+Para o formato do pacote, consulte `references/formato.md` e use `scripts/leo.py` (tarefas) em relação à pasta do SKILL.md instalado. No código-fonte, procure na pasta vizinha `leo-verificar`. Se faltarem ou o projeto usar outro formato, confira manualmente e indique a limitação.
 
 Preserve edições locais. Omita segredos e transcrições. Ações externas, alterações no quadro de tarefas, commit, push e merge exigem autorização específica.

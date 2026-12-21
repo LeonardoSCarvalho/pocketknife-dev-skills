@@ -1,7 +1,7 @@
 # Revisão do exemplo
 
 ## Provas
-16fd943e6c47bcfc3e4e2b21e4fcc8059ef73184f3400a136da25402acaafdc4
+5b7512d4e5d0acd99ae91fd5320d7fca1dd183b8e5cd8c277eb41517887262c4
 
 ## Revisão
 autorrevisão
@@ -9,6 +9,7 @@ autorrevisão
 ## Resultados
 - CA1 | comprovado | A igualdade da lista relida detectaria omissão, troca de ordem ou duplicação nas três inserções.
 - CA2 | comprovado | As duas exceções e a lista final com X conferem a rejeição sem escrita adicional.
+- CA3 | comprovado | A releitura distingue formas Unicode e preserva espaços. Quatro pontos de código falham mesmo com acento combinante.
 
 ## Lacunas
 Nenhuma no escopo

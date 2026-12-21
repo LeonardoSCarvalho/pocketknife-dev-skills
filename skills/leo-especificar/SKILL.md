@@ -2,7 +2,7 @@
 name: leo-especificar
 description: Transformar uma ideia, tarefa ou regra ambígua em especificação de comportamento com requisitos EARS, decisões, limites e critérios verificáveis antes de programar.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Especificar
@@ -22,6 +22,6 @@ Entregue no canal pedido. Quando couber arquivo, siga a convenção ou use `docs
 
 ## Apoio local
 
-Para o formato do pacote, consulte `references/formato.md` e use `scripts/leo.py` (spec) a partir da pasta desta skill ou, se necessário, da pasta vizinha `leo-verificar`. Se faltarem ou o projeto usar outro formato, confira manualmente e indique a limitação.
+Para o formato do pacote, consulte `references/formato.md` e use `scripts/leo.py` (spec) em relação à pasta do SKILL.md instalado. No código-fonte, procure na pasta vizinha `leo-verificar`. Se faltarem ou o projeto usar outro formato, confira manualmente e indique a limitação.
 
 Preserve edições locais. Omita segredos e transcrições. Ações externas, alterações no quadro de tarefas, commit, push e merge exigem autorização específica.

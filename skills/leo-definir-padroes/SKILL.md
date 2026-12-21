@@ -2,7 +2,7 @@
 name: leo-definir-padroes
 description: Extrair e registrar convenções reais de um projeto ou módulo a partir de código, testes e ferramentas. Use ao alinhar práticas divergentes ou orientar contribuições.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Definir padrões

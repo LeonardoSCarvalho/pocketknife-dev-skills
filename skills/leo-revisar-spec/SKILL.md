@@ -2,7 +2,7 @@
 name: leo-revisar-spec
 description: Examinar uma especificação ou história antes de desenvolver, confrontando regras e exemplos para detectar contradições e decisões de produto ausentes.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Revisar especificação

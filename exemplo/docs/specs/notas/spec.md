@@ -19,7 +19,8 @@ Para este exercício, espaços contam e não há normalização. Sem decisões a
 ## Critérios
 - CA1 | R1 | Banco novo | Guardar A, AB e ABC | Outra conexão lê as três notas na ordem original
 - CA2 | R2 | Existe apenas X | Tentar vazio e ABCD | Cada chamada lança ValueError e só X permanece
+- CA3 | R1, R2 | Banco novo | Guardar espaços, acentos compostos e decompostos e emoji, depois tentar quatro pontos de código | Preservar as sequências válidas exatamente e rejeitar os excessos sem escrever
 
 ## Fatias
 - F1 | CA1 | Salvar e reler notas válidas
-- F2 | CA2 | Recusar notas inválidas mantendo o conteúdo anterior
+- F2 | CA2, CA3 | Recusar notas inválidas mantendo o conteúdo anterior

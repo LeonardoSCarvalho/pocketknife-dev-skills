@@ -1,6 +1,6 @@
-# Conferências locais da versão 2.0.0
+# Conferências locais da versão 2.1.0
 
-Use Python 3.9+ com biblioteca padrão. A partir da raiz do projeto, defina `V` como caminho do `scripts/leo.py` instalado e `D` como diretório da funcionalidade. Em uma instalação completa o utilitário fica em `leo-verificar`. Na seleção sem ela, o instalador inclui uma cópia nas skills que usam o utilitário.
+Use Python 3.9+ com biblioteca padrão. A partir da raiz do projeto, defina `V` como caminho do `scripts/leo.py` instalado e `D` como diretório da funcionalidade. O instalador inclui o script e este guia em cada skill que os utiliza. No código-fonte, use os recursos de `leo-verificar`.
 
 ```sh
 D=docs/specs/notas
@@ -45,7 +45,7 @@ Para `base`, `provas` e `final`, use `--raiz CAMINHO` se o projeto começar fora
 
 1. Execute os ensaios seguros e escreva **proofs.md**. Informe um ambiente e uma prova por CA com implementação, teste, comando para reprodução, esperado, observado e estado (`passou`, `falhou` ou `inconclusivo`). Se faltar prova, registre a lacuna no parecer e mantenha a validação pendente. Não invente referências para preencher a linha.
 2. Rode `base` e substitua a linha `calcular` pelo resumo retornado. O cálculo SHA-256 inclui spec, tarefas e desenho quando presentes, arquivos inteiros apontados e texto das provas exceto o próprio resumo. Os documentos precisam refletir a versão realmente testada. Se algo mudar, investigue e repita os testes afetados antes de recalcular.
-3. Rode `provas`. Só uma base atual com todos os estados positivos produz o segundo resumo. Cole-o em **verification.md** após a revisão, na seção Provas.
+3. Rode `provas`. Só uma base atual com vínculos sem contradições explícitas e todos os estados positivos produz o segundo resumo. Cole-o em **verification.md** após a revisão, na seção Provas.
 4. Execute `final`. Este comando repete as conferências de provas, verifica o segundo resumo e exige resultados completos. Identifique Revisão como `autorrevisão` ou `independente`. Só declare ausência de lacunas e parecer positivo quando sustentados pelas observações. Em caso de falha, substitua os campos por conclusões honestas e espere saída 1.
 
 ```md
@@ -69,6 +69,23 @@ Nenhuma no escopo
 ## Parecer
 Verificado
 ```
+
+### Vínculo entre critério e teste
+
+Em Python, inclua o ID separado por sublinhados no nome do teste, como `test_ca1_reserva` ou `test_ca1_ca2`. Aponte para a asserção dentro da função. Em qualquer linguagem, também é possível terminar a linha indicada com `# criterios: CA1` ou `// criterios: CA1, CA2` conforme a sintaxe local.
+
+`provas` e `final` recusam um ID que contradiz qualquer dessas declarações, mesmo com resumos novos. O mesmo marcador no fim da linha de implementação também é conferido quando presente. `base` apenas calcula o primeiro resumo. A análise Python usa a sintaxe aceita pelo interpretador local.
+
+Sem ID reconhecido no teste ou com vários IDs sem distinção da asserção, a conferência padrão emite um aviso em stderr e pode terminar com código 0 para compatibilidade. Com `--estrito`, ambos os casos retornam 1. Para diferenciar as asserções de um teste compartilhado, marque cada linha referenciada com um único CA. O exemplo abaixo imprime o resumo em stdout e separa os diagnósticos em um arquivo local. Use um nome livre e revise o arquivo antes de compartilhá-lo.
+
+```sh
+python3 "$V" provas "$D" --estrito 2>avisos-locais.txt
+python3 "$V" final "$D" --estrito
+```
+
+Linhas de teste iniciadas por `#` ou `//` são recusadas. Em arquivos Python, o verificador procura um `assert` cuja condição não seja um literal simples ou uma chamada de método com nome de asserção de `unittest.TestCase`, como `self.assertEqual`. A regra sintática pode ignorar aliases válidos e aceitar uma comparação inútil. Não avalia expressões nem comprova a origem do método. Outra forma de checagem ou sintaxe não reconhecida pelo interpretador local gera aviso no modo padrão e recusa no estrito. Outras linguagens dependem da marcação de IDs e da inspeção manual.
+
+Mesmo no modo estrito, compare cada observação e justificativa à execução real. O significado de texto livre e o vínculo de uma linha de implementação sem marcador ficam para a revisão humana.
 
 Os resumos detectam mudanças no texto, tratando CRLF e LF como equivalentes e ignorando o BOM inicial. Use linhas distintas para implementação e teste. Os resumos não autenticam autoria ou execução e não cobrem dependências não referenciadas, ambiente real, mudanças só de revisão Git ou o significado das asserções. Compare esses itens manualmente.
 

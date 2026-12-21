@@ -1,68 +1,183 @@
 # Hero Dev Skills
 
-**Versão 2.0.0** · Repositório `hero-dev-skills` · 13 skills para Codex em português do Brasil
+**2.1.0** · 13 skills em português para Codex, Claude Code e Google Antigravity
 
-Use uma skill para resolver uma tarefa pontual ou combine várias para ir do pedido à verificação de uma entrega. Os comandos mantêm o prefixo `leo-*` por compatibilidade.
+Transforme um pedido de software em critérios de aceite, implemente em pequenas entregas e confira o que os testes realmente demonstram.
 
-## Início rápido
+[Primeiro uso](#primeiro-uso) · [Instalar](#instalar) · [Como usar](#como-usar) · [13 comandos](#comandos) · [Validadores](#validadores)
 
-Abra a pasta `hero-dev-skills` do pacote. Para experimentar sem mudar a instalação ativa, use Python 3.9 ou mais recente com SQLite e Git local. O autoteste executa o exemplo, instala em diretórios temporários, testa recusas de sobrescrita e exercita o Git em um repositório descartável. Os comandos abaixo usam shell POSIX.
+## Fluxo
+
+Para uma correção pontual, escolha uma skill pelo [objetivo](#comandos). Para uma funcionalidade com várias etapas, siga o fluxo. As setas contínuas mostram o caminho principal. As pontilhadas indicam opções conforme o risco e a etapa do trabalho. Use `retomar` para interromper e continuar uma implementação.
+
+```mermaid
+flowchart LR
+  A[preparar-projeto] --> B[especificar] --> C[revisar-spec] --> D[implementar] --> E[verificar]
+  D <--> F[retomar]
+  A -.-> G[definir-padroes]
+  C -.-> H[design] -.-> I[registrar-adr]
+  C -.-> J[criar-tarefas]
+  D -.-> K[testar-limites]
+  E -.-> L[acompanhar-pr]
+  E -.-> M[aprender]
+```
+
+## Primeiro uso
+
+Use Python 3.9 ou mais recente com SQLite e Git local. Os exemplos usam shell POSIX. [Baixe o ZIP da versão 2.1.0](https://github.com/LeonardoSCarvalho/hero-dev-skills/archive/refs/tags/v2.1.0.zip), extraia e abra o terminal na pasta que contém `instalar.py`. Se preferir, clone a versão publicada.
 
 ```sh
+git clone --depth 1 --branch v2.1.0 https://github.com/LeonardoSCarvalho/hero-dev-skills.git
 cd hero-dev-skills
-python3 -B autoteste.py
+```
+
+**Experimente antes de instalar.** O editor de notas do exemplo aceita de um a três pontos de código Unicode. Rode os testes e confira a correspondência entre os critérios e as provas registradas.
+
+```sh
 (cd exemplo && python3 -B -m unittest -v)
 python3 skills/leo-verificar/scripts/leo.py final exemplo/docs/specs/notas --raiz exemplo
 ```
 
-Para instalar, escolha uma pasta de skills lida pelo seu agente. Execute **uma** das opções abaixo a partir da raiz do pacote. A primeira instala todas para o usuário. A segunda instala só uma e inclui seus recursos. Para uso por projeto, aponte para a pasta `.agents/skills` daquele projeto.
+Espere três testes com `OK` e a mensagem “Conferência local concluída”. Abra [a especificação](exemplo/docs/specs/notas/spec.md) e procure CA3 nos [testes](exemplo/test_notas.py) e nas [provas](exemplo/docs/specs/notas/proofs.md). O caso distingue acentos visualmente iguais com quantidades diferentes de pontos de código. Os testes usam bancos temporários.
+
+## Instalar
+
+Execute os comandos na mesma pasta. O instalador copia somente as skills selecionadas e seus recursos. Não modifica configurações dos clientes nem instala dependências globais.
+
+### Instalação pessoal
+
+Escolha **uma** linha. A última instala nos três agentes. O destino pessoal é o padrão.
 
 ```sh
-python3 instalar.py "$HOME/.agents/skills"
+python3 instalar.py --agente codex
+python3 instalar.py --agente claude
+python3 instalar.py --agente antigravity
+python3 instalar.py --agente todos --pessoal
 ```
 
+### Instalação por projeto
+
+Para instalar apenas no projeto, substitua o caminho pela raiz de um projeto existente. Escolha uma linha após definir `PROJETO`.
+
 ```sh
+PROJETO="$HOME/meu-projeto"
+python3 instalar.py --agente codex --projeto "$PROJETO"
+python3 instalar.py --agente claude --projeto "$PROJETO"
+python3 instalar.py --agente antigravity --projeto "$PROJETO"
+python3 instalar.py --agente todos --projeto "$PROJETO"
+```
+
+| Agente e documentação oficial | Pessoal | Dentro do projeto | Exemplo de comando no chat |
+| --- | --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills` | `.agents/skills` | `$leo-especificar` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | `.claude/skills` | `/leo-especificar` |
+| [Antigravity App e CLI](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills` | `.agents/skills` | `/leo-especificar` |
+
+Repita `--agente` para escolher um grupo. No projeto, Codex e Antigravity compartilham a mesma pasta e o instalador grava uma única cópia. No escopo pessoal, o Antigravity também lê `~/.agents/skills` e dá prioridade à pasta própria. Se já usa Codex, confira a descoberta antes de instalar nos dois.
+
+<details>
+<summary>Instalar só algumas skills ou escolher outro destino</summary>
+
+Para instalar só parte do pacote, repita `--skill` com os nomes desejados. O modo com destino explícito continua disponível sem flags de agente ou escopo. Estes exemplos são alternativas independentes.
+
+```sh
+python3 instalar.py --agente claude --skill leo-especificar --skill leo-verificar
 python3 instalar.py "$HOME/.agents/skills" --skill leo-especificar
 ```
 
-Repita `--skill` no mesmo comando para selecionar um grupo. O instalador copia apenas arquivos conhecidos. Com o conjunto completo, o utilitário e seu guia ficam em `leo-verificar`. Se essa skill ficar fora da seleção, o instalador inclui ambos em cada skill que precisa deles. Copiar uma pasta à mão pode deixar esses recursos de fora. A instalação não altera configurações do agente.
+A cópia inclui os metadados do Codex e, nas skills que usam a ferramenta, `scripts/leo.py` e `references/formato.md`. Esses caminhos partem da pasta do `SKILL.md` instalado. O pacote baixado pode ser removido depois de conferir a instalação. Guarde o exemplo à parte se quiser repetir seus testes.
 
-Inicie uma sessão que reconheça o destino e experimente **`$leo-especificar` Escreva os critérios de uma nota de um a três caracteres, incluindo os limites e erros.** Em clientes com outro mecanismo de invocação, use o nome correspondente ou forneça o SKILL.md como instrução.
+</details>
 
-### Migração da v1 sem sobrescrita
+<details>
+<summary>Atualizar, resolver conflitos ou remover</summary>
 
-1. Identifique os diretórios ativos e possíveis personalizações. Faça uma cópia verificada fora das pastas de descoberta, preservando a v1 inteira.
-2. Experimente a v2 em destino isolado. Se qualquer nome solicitado já existir, o instalador recusa o lote antes de copiar. Para comparar versões, use ambientes separados e evite dois comandos iguais na mesma sessão.
-3. Ao optar pela troca, mova as pastas antigas conflitantes para o local de reserva e instale a seleção nova no destino livre. Confira o carregamento e reaplique somente ajustes revisados. Para voltar, retire as pastas da v2 do destino e restaure as antigas.
-4. Mantenha documentos antigos legíveis no formato original. Os comandos de chat continuam disponíveis. A CLI e a estrutura opcional de documentos mudaram, inclusive a validação da spec, agora com uma pasta como argumento. Migre cópias e confira os vínculos antes de substituir qualquer documento.
+- Antes de copiar, o instalador verifica todos os destinos solicitados. Recusa a instalação se um nome já estiver ocupado, inclusive pela v1 ou por uma cópia idêntica, ou se detectar um link simbólico no caminho. Use caminhos físicos. Em caso de interrupção durante a escrita, confira se houve cópia parcial.
+- Para atualizar, confira as versões e personalizações, faça uma cópia de segurança fora das pastas de descoberta e mova para a reserva só as pastas antigas que pretende substituir. Instale em destino livre, verifique e reaplique os ajustes necessários. Para voltar, retire a versão nova e restaure as pastas antigas.
+- Os nomes `leo-*` foram preservados. Mantenha documentos da v1 no formato original até revisar uma cópia migrada. A CLI da série 2 recebe uma pasta para validar a spec. Testes sem IDs continuam utilizáveis com aviso de conferência manual.
 
-## Como escolher
+- Para desinstalar, confira o destino da tabela e mova apenas os diretórios instalados por você para uma pasta de reserva fora dos caminhos de descoberta. Reinicie o cliente, verifique os demais agentes que usam a mesma pasta e só descarte a reserva quando tiver conferido o resultado. Preserve as demais skills e os documentos do projeto.
+
+</details>
+
+## Como usar
+
+Confira uma instalação pessoal do Codex sem abrir o cliente. Execute estes comandos na pasta do pacote.
+
+```sh
+V="$HOME/.agents/skills/leo-verificar/scripts/leo.py"
+python3 "$V" final exemplo/docs/specs/notas --raiz exemplo --estrito
+```
+
+Para outro destino, troque o início do caminho conforme a tabela. A mensagem “Conferência local concluída” indica que o utilitário instalado leu as provas do exemplo. O comando não executa os testes e não mede a descoberta pelo cliente.
+
+Abra uma nova sessão no projeto de destino. Cole o exemplo correspondente **no chat do agente**.
+
+**Codex CLI ou extensão** — digite `$` ou consulte `/skills` e localize `leo-especificar`.
+
+```text
+$leo-especificar Defina o que acontece quando duas pessoas disputam a última vaga de uma oficina. Inclua critérios para zero e duas vagas.
+```
+
+**Claude Code** — consulte `/skills` e procure o nome da skill ou digite `/leo-` no prompt.
+
+```text
+/leo-especificar Defina o que acontece quando duas pessoas disputam a última vaga de uma oficina. Inclua critérios para zero e duas vagas.
+```
+
+**Google Antigravity App e CLI** — procure `/leo-especificar` na caixa de mensagem. Na CLI, use `/skills reload` após instalar.
+
+```text
+/leo-especificar Defina o que acontece quando duas pessoas disputam a última vaga de uma oficina. Inclua critérios para zero e duas vagas.
+```
+
+Confira se a resposta descreve resultados observáveis e decisões em aberto. Se o comando faltar, confirme a pasta aberta, o destino da tabela e a presença de `leo-especificar/SKILL.md` diretamente dentro dele. Reinicie o cliente. Se houver duplicatas, confira o escopo carregado e mantenha uma versão ativa. No Claude Code, a pessoal pode prevalecer sobre a do projeto. No Codex, ambas podem aparecer. Uma instalação local não garante disponibilidade em sessões remotas.
+
+### Fluxo curto
+
+Para um defeito, reproduza, corrija e verifique o resultado. Envie uma mensagem por vez. Nos outros agentes troque o `$` inicial por `/`.
+
+```text
+$leo-implementar Corrija a inscrição duplicada ao reenviar o formulário. Reproduza o erro primeiro e teste que só uma vaga é consumida.
+$leo-verificar Confira se a correção preserva as inscrições anteriores e releia o saldo por outra conexão.
+```
+
+### Fluxo completo
+
+1. Em uma oficina com inscrições concorrentes, use `leo-preparar-projeto` para identificar o teste de referência e `leo-definir-padroes` para descobrir como o módulo trata transações.
+2. Especifique a disputa da última vaga como acima. Use `leo-revisar-spec` para procurar contraexemplos, como confirmar uma pessoa e persistir outra.
+3. Com `leo-design`, compare soluções e planeje reversão. Depois da decisão, use `leo-registrar-adr` para documentar os motivos e `leo-criar-tarefas` para ligar cartões aos critérios.
+4. Use `leo-implementar` para entregar uma fatia e `leo-testar-limites` para forçar duas ordens de chegada e uma falha após descontar a vaga. Ao trocar de sessão, use `leo-retomar` para conferir o progresso.
+5. Use `leo-verificar` para confrontar respostas e inscrições persistidas. Se houver PR, use `leo-acompanhar-pr` com os eventos disponíveis. Com `leo-aprender`, compare o ocorrido com outras funcionalidades antes de generalizar uma lição.
+
+## Comandos
 
 | Comando | Para que serve |
 | --- | --- |
-| [`$leo-preparar-projeto`](skills/leo-preparar-projeto/SKILL.md) | Diagnostique o projeto e meça o estado inicial |
-| [`$leo-definir-padroes`](skills/leo-definir-padroes/SKILL.md) | Extraia convenções do código de cada módulo |
-| [`$leo-especificar`](skills/leo-especificar/SKILL.md) | Converta o pedido em requisitos e critérios de aceite |
-| [`$leo-revisar-spec`](skills/leo-revisar-spec/SKILL.md) | Encontre ambiguidades com contraexemplos |
-| [`$leo-design`](skills/leo-design/SKILL.md) | Planeje contratos, dados, riscos e reversão |
-| [`$leo-registrar-adr`](skills/leo-registrar-adr/SKILL.md) | Documente uma decisão de arquitetura já tomada |
-| [`$leo-criar-tarefas`](skills/leo-criar-tarefas/SKILL.md) | Planeje entregas e confira dependências e cobertura |
-| [`$leo-implementar`](skills/leo-implementar/SKILL.md) | Entregue fatias verticais com testes por critério |
-| [`$leo-testar-limites`](skills/leo-testar-limites/SKILL.md) | Exercite concorrência e falhas em ambiente isolado |
-| [`$leo-verificar`](skills/leo-verificar/SKILL.md) | Confira provas, testes e regressões por critério |
-| [`$leo-acompanhar-pr`](skills/leo-acompanhar-pr/SKILL.md) | Reconcilie checagens, revisões e eventos de um PR |
-| [`$leo-retomar`](skills/leo-retomar/SKILL.md) | Reconcilie progresso, Git e testes após uma pausa |
-| [`$leo-aprender`](skills/leo-aprender/SKILL.md) | Separe hipóteses de lições recorrentes no projeto |
-
-**Mudança pequena.** Peça `$leo-implementar` para corrigir o defeito com uma reprodução e um teste de regressão. Use `$leo-verificar` para auditar o diff com o pedido em mãos. Uma frase e um caso concreto podem substituir os documentos.
-
-**Entrega maior.** Prepare o ambiente e identifique os padrões do módulo. Especifique e revise o comportamento. Desenhe a solução quando houver escolhas técnicas e registre em ADR as decisões relevantes já tomadas. Divida em tarefas, implemente por fatias, teste limites e verifique por critério. Ao pausar, use a retomada. Para um PR, peça uma consulta delimitada. Após aprender algo reproduzível, registre a lição local. Pule etapas sem utilidade para o caso.
+| [`leo-preparar-projeto`](skills/leo-preparar-projeto/SKILL.md) | Diagnostique o projeto e meça o estado inicial |
+| [`leo-definir-padroes`](skills/leo-definir-padroes/SKILL.md) | Extraia convenções do código de cada módulo |
+| [`leo-especificar`](skills/leo-especificar/SKILL.md) | Converta o pedido em requisitos e critérios de aceite |
+| [`leo-revisar-spec`](skills/leo-revisar-spec/SKILL.md) | Encontre ambiguidades com contraexemplos |
+| [`leo-design`](skills/leo-design/SKILL.md) | Planeje contratos, dados, riscos e reversão |
+| [`leo-registrar-adr`](skills/leo-registrar-adr/SKILL.md) | Documente uma decisão de arquitetura já tomada |
+| [`leo-criar-tarefas`](skills/leo-criar-tarefas/SKILL.md) | Planeje entregas e confira dependências e cobertura |
+| [`leo-implementar`](skills/leo-implementar/SKILL.md) | Entregue fatias verticais com testes por critério |
+| [`leo-testar-limites`](skills/leo-testar-limites/SKILL.md) | Exercite concorrência e falhas em ambiente isolado |
+| [`leo-verificar`](skills/leo-verificar/SKILL.md) | Confira provas, testes e regressões por critério |
+| [`leo-acompanhar-pr`](skills/leo-acompanhar-pr/SKILL.md) | Reconcilie checagens, revisões e eventos de um PR |
+| [`leo-retomar`](skills/leo-retomar/SKILL.md) | Reconcilie progresso, Git e testes após uma pausa |
+| [`leo-aprender`](skills/leo-aprender/SKILL.md) | Separe hipóteses de lições recorrentes no projeto |
 
 Adote primeiro a convenção do projeto. Sem uma, crie sob demanda os guias em `docs/guidelines/`, as decisões em `docs/adr/` e as lições em `docs/lessons.md`. Em `docs/specs/<nome>/`, use `spec.md`, `design.md`, `tasks.md`, `progress.md`, `proofs.md` e `verification.md` conforme necessário. Planejamento pode ficar na conversa. Proteja edições locais, registre apenas dados sanitizados e mantenha a fonte oficial do pedido.
 
-## Exemplo e ferramentas
+## Validadores
 
-O [editor fictício](exemplo/notas.py) aceita notas de um a três caracteres. Os [testes](exemplo/test_notas.py) reabrem o SQLite para conferir a gravação e a rejeição sem efeitos. Acompanhe os IDs da [spec](exemplo/docs/specs/notas/spec.md) à [verificação](exemplo/docs/specs/notas/verification.md). A [ferramenta compartilhada](skills/leo-verificar/scripts/leo.py) usa só a biblioteca padrão e invoca Git local apenas em `testes`.
+Para conferir o pacote, rode `python3 -B autoteste.py`. Ele usa instalações e repositórios descartáveis. Verifica cópias, conflitos, vínculos e erros de validação. Não abre os clientes nem confirma a descoberta automática ou a qualidade das respostas. A [ferramenta compartilhada](skills/leo-verificar/scripts/leo.py) usa só a biblioteca padrão e invoca Git local apenas em `testes`.
+
+Para registrar sua primeira prova, execute o teste real, anote o observado em `proofs.md` e siga a [sequência de resumos e revisão](skills/leo-verificar/references/formato.md#evidências-e-revisão). Em `provas` e `final`, use `--estrito` para exigir identificação inequívoca do critério no teste. Em Python, o modo estrito também exige uma linha de asserção reconhecida. Mesmo assim, leia o código e compare o relato à execução. Uma justificativa trocada pode passar.
+
+<details>
+<summary>Conferir o exemplo etapa por etapa</summary>
 
 ```sh
 V=skills/leo-verificar/scripts/leo.py
@@ -75,10 +190,14 @@ python3 "$V" final "$D" --raiz exemplo
 python3 "$V" licoes exemplo/docs/lessons.md
 ```
 
-Em um projeto Git confiável, aponte `V` para o script instalado e use `python3 "$V" testes --indice` ou `python3 "$V" testes --commit HEAD` a partir da raiz. A ausência de alterações reconhecidas pede revisão manual. O [guia dos validadores](skills/leo-verificar/references/formato.md) explica campos, resumos de integridade e códigos de saída (0 para conferência concluída, 1 para inconsistência ou alerta, 2 para uso ou ambiente inválido).
+Em um projeto Git confiável, aponte `V` para o script instalado e use `python3 "$V" testes --indice` ou `python3 "$V" testes --commit HEAD` a partir da raiz. A ausência de alterações reconhecidas pede revisão manual. O [guia dos validadores](skills/leo-verificar/references/formato.md) explica campos, resumos de integridade e códigos de saída (0 para conferência concluída, inclusive com avisos de vínculo ou asserção no modo padrão, 1 para recusa, 2 para uso ou ambiente inválido).
+
+</details>
 
 ## Limites e inspirações
 
-As skills orientam o agente. Use ambientes seguros e inspecione scripts antes de executar. O pacote não concede permissão para serviços externos, edição de cartões, commit, push ou merge. Revisão independente depende de autorização e contexto novo. Acompanhamento contínuo depende de um mecanismo ativo. Os validadores conferem estrutura e associações. Requerem julgamento sobre suficiência de testes, validade das decisões, atualidade do ambiente e informações sensíveis. A instalação pode ficar parcial se houver erro de disco ou acesso durante a cópia.
+Antes de compartilhar, retire nomes, credenciais, caminhos pessoais e dados reais das evidências. Prefira “aluno A, saldo zero após reabrir” a uma transcrição do log. Os filtros de lições não reconhecem todos os nomes ou sinônimos.
+
+As skills orientam o agente. Use ambientes seguros e inspecione scripts antes de executar. O pacote não concede permissão para serviços externos, edição de cartões, commit, push ou merge. Revisão independente depende de autorização e contexto novo. Acompanhamento contínuo depende de um mecanismo ativo. Os validadores conferem estrutura e detectam contradições entre o critério e IDs declarados no teste. Se não houver ID reconhecido, emitem um aviso e deixam o vínculo para revisão manual. Requerem julgamento sobre suficiência de testes, validade das decisões, atualidade do ambiente e informações sensíveis. A instalação pode ficar parcial se houver erro de disco ou acesso durante a cópia.
 
 **ship-it** e **Tech Leads Club** são inspirações conceituais para a organização do fluxo de desenvolvimento. A redação, as ferramentas e o exemplo desta versão foram preparados para o pacote.

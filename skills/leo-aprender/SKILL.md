@@ -2,7 +2,7 @@
 name: leo-aprender
 description: Extrair lições locais de defeitos, revisões ou retrospectivas, remover dados sensíveis, deduplicar e conferir recorrência em funcionalidades distintas.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Registrar lições
@@ -16,6 +16,6 @@ Descreva a condição que causou o problema, o efeito observado e a prevenção 
 
 ## Apoio local
 
-Para o formato do pacote, consulte `references/formato.md` e use `scripts/leo.py` (licoes) a partir da pasta desta skill ou, se necessário, da pasta vizinha `leo-verificar`. Se faltarem ou o projeto usar outro formato, confira manualmente e indique a limitação.
+Para o formato do pacote, consulte `references/formato.md` e use `scripts/leo.py` (licoes) em relação à pasta do SKILL.md instalado. No código-fonte, procure na pasta vizinha `leo-verificar`. Se faltarem ou o projeto usar outro formato, confira manualmente e indique a limitação.
 
 Preserve edições locais. Omita segredos e transcrições. Ações externas, alterações no quadro de tarefas, commit, push e merge exigem autorização específica.

@@ -2,7 +2,7 @@
 name: leo-implementar
 description: Desenvolver uma funcionalidade ou corrigir um defeito a partir de um pedido, tarefa ou spec, testando o comportamento ponta a ponta a cada incremento.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Implementar
@@ -20,6 +20,6 @@ Para trabalho longo autorizado, atualize o registro existente ou `docs/specs/<no
 
 ## Apoio local
 
-Para o formato do pacote, consulte `references/formato.md` e use `scripts/leo.py` (testes) a partir da pasta desta skill ou, se necessário, da pasta vizinha `leo-verificar`. Se faltarem ou o projeto usar outro formato, confira manualmente e indique a limitação.
+Para o formato do pacote, consulte `references/formato.md` e use `scripts/leo.py` (testes) em relação à pasta do SKILL.md instalado. No código-fonte, procure na pasta vizinha `leo-verificar`. Se faltarem ou o projeto usar outro formato, confira manualmente e indique a limitação.
 
 Preserve edições locais. Omita segredos e transcrições. Ações externas, alterações no quadro de tarefas, commit, push e merge exigem autorização específica.

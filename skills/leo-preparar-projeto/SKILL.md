@@ -2,7 +2,7 @@
 name: leo-preparar-projeto
 description: Diagnosticar um repositório no início do trabalho, escolher o primeiro fluxo de um projeto novo ou preparar checagens locais e medir a linha de base antes de editar.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Preparar projeto

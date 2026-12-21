@@ -2,7 +2,7 @@
 name: leo-registrar-adr
 description: Criar ou substituir um registro de decisão arquitetural (ADR) quando uma escolha relevante já foi tomada e precisa de contexto histórico.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Registrar decisão

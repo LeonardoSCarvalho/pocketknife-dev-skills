@@ -1,5 +1,6 @@
 """Exercita o pacote em diretórios temporários, sem dependências de terceiros."""
 
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -20,13 +21,16 @@ class Pacote(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="hero dev skills ")
         self.addCleanup(temp.cleanup)
-        self.temp = Path(temp.name)
+        self.temp = Path(temp.name).resolve()
+        self.casa = self.temp / "pessoal"
+        self.casa.mkdir()
         self.projeto = self.temp / "notas"
         shutil.copytree(RAIZ / "exemplo", self.projeto)
         self.pasta = self.projeto / "docs/specs/notas"
         self.versao = RAIZ / "skills/leo-verificar" / FERRAMENTA
         self.ambiente = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        self.ambiente.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+        self.ambiente.update(HOME=str(self.casa), USERPROFILE=str(self.casa),
+                             GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                              GIT_AUTHOR_NAME="Teste", GIT_COMMITTER_NAME="Teste",
                              GIT_AUTHOR_EMAIL="teste@example.invalid",
                              GIT_COMMITTER_EMAIL="teste@example.invalid")
@@ -49,7 +53,8 @@ class Pacote(unittest.TestCase):
     def test_instalacao(self):
         alvo = self.temp / "skills"
         instalar = [*PYTHON, RAIZ / "instalar.py", alvo]
-        self.executar(*instalar)
+        self.assertNotIn(str(self.temp), self.executar(*instalar))
+        self.assertNotIn(str(self.temp), self.executar(*instalar, codigo=1))
         self.assertEqual(len(SKILLS), 13)
         self.assertEqual({d.name for d in alvo.iterdir()}, set(SKILLS))
         for nome in SKILLS:
@@ -78,6 +83,57 @@ class Pacote(unittest.TestCase):
         self.assertEqual(antigo.read_bytes(), b"v1")
         self.assertEqual(list(antigo.parent.parent.iterdir()), [antigo.parent])
 
+    def test_agentes_sem_fonte(self):
+        fonte = self.temp / "fonte"
+        shutil.copytree(RAIZ / "skills", fonte / "skills")
+        shutil.copy2(RAIZ / "instalar.py", fonte)
+        cmd = [*PYTHON, fonte / "instalar.py", "--agente"]
+        for agente in ("codex", "claude", "antigravity"):
+            self.executar(*cmd, agente, "--pessoal")
+        self.executar(*cmd, "todos", "--projeto", self.projeto)
+        self.executar(*cmd, "todos", "--projeto", self.projeto, codigo=1)
+        shutil.rmtree(fonte)
+        for pasta in [self.casa / ".agents", self.casa / ".claude",
+                      self.casa / ".gemini/config", self.projeto / ".claude",
+                      self.projeto / ".agents"]:
+            destino = pasta / "skills"
+            self.assertEqual({p.name for p in destino.iterdir()}, set(SKILLS))
+            for nome in FERRAMENTAS:
+                self.assertTrue((destino / nome / "references/formato.md").is_file())
+                self.versao = destino / nome / FERRAMENTA
+                self.validar("final")
+
+    def test_conflito_em_lote(self):
+        antigo = self.casa / ".gemini/config/skills/leo-implementar/SKILL.md"
+        antigo.parent.mkdir(parents=True)
+        antigo.write_bytes(b"v1")
+        cmd = [*PYTHON, RAIZ / "instalar.py"]
+        self.executar(*cmd, "--agente", "todos", codigo=1)
+        self.assertEqual(antigo.read_bytes(), b"v1")
+        self.assertEqual(list(self.casa.iterdir()), [self.casa / ".gemini"])
+        self.executar(*cmd, "--agente", "claude", self.temp, codigo=2)
+        self.executar(*cmd, "--agente", "claude", "--projeto", "ausente", codigo=2)
+        self.executar(*cmd, codigo=2)
+        for args in [("--agente", self.temp), (f"--projetoo={self.temp}",)]:
+            self.assertNotIn(str(self.temp), self.executar(*cmd, *args, codigo=2))
+
+    def test_links_na_instalacao(self):
+        cmd = [*PYTHON, RAIZ / "instalar.py", "--agente", "todos"]
+        for caminho in [".claude", ".claude/skills", ".claude/skills/leo-design"]:
+            raiz = self.temp / caminho.replace("/", "-")
+            link = raiz / caminho
+            link.parent.mkdir(parents=True)
+            for destino in [self.casa, self.casa / "inexistente"]:
+                try:
+                    link.symlink_to(destino, target_is_directory=True)
+                except OSError:
+                    self.skipTest("Sem suporte a links")
+                self.executar(*cmd, "--projeto", raiz, codigo=1)
+                self.assertEqual(list(self.casa.iterdir()), [])
+                self.assertFalse((raiz / ".agents").exists())
+                self.assertTrue(link.is_symlink())
+                link.unlink()
+
     def test_inconsistencias(self):
         casos = [
             ("spec", "spec", "R2 | Se", "R1 | Se"),
@@ -85,7 +141,7 @@ class Pacote(unittest.TestCase):
             ("spec", "spec", "F1 | CA1", "F1 | CA2"),
             ("spec", "spec", "## Decisões", "## Limites"),
             ("tarefas", "tasks", "CA1 | -", "CA1 | T2"),
-            ("tarefas", "tasks", "CA2 | T1", "CA2 | T5"),
+            ("tarefas", "tasks", "CA3 | T1", "CA3 | T5"),
             ("tarefas", "tasks", "T2 | CA2", "T2 | CA1"),
             ("tarefas", "tasks", "T2 | CA2", "T1 | CA2"),
             ("base", "proofs", "notas.py:10", "../notas.py:10"),
@@ -123,6 +179,13 @@ class Pacote(unittest.TestCase):
             self.validar("final", codigo=1)
             caminho.write_bytes(original)
 
+    def test_argumentos_privados(self):
+        for alvo in [self.temp, self.projeto.name + "-reservado"]:
+            for args in [(str(alvo),), ("final", ".", "--raizz", alvo),
+                         ("final", ".", f"--raizz={alvo}")]:
+                saida = self.executar(*PYTHON, self.versao, *args, codigo=2)
+                self.assertNotIn(str(alvo), saida)
+
     def test_finais_de_linha(self):
         for arquivo in self.projeto.rglob("*"):
             if arquivo.is_file():
@@ -133,7 +196,7 @@ class Pacote(unittest.TestCase):
     def test_mudanca_e_regressao(self):
         self.alterar("../../../notas.py", "<= 3", "< 3")
         self.validar("final", codigo=1)
-        self.assertIn("test_validas", self.executar(*PYTHON, "-m", "unittest", codigo=1))
+        self.assertIn("test_ca1_validas", self.executar(*PYTHON, "-m", "unittest", codigo=1))
 
     def test_link(self):
         try:
@@ -157,6 +220,75 @@ class Pacote(unittest.TestCase):
 
     def validar_base_anterior(self):
         return (self.pasta / "proofs.md").read_text(encoding="utf-8").split("## Base\n")[1].splitlines()[0]
+
+    def recalcular_resumos(self):
+        self.alterar("proofs.md", self.validar_base_anterior(), self.validar("base").strip())
+        # Simula um relatório recalculado por fora, inclusive para provas inválidas.
+        prova = (self.pasta / "proofs.md").read_text(encoding="utf-8").encode()
+        resumo = hashlib.sha256(b"provas\0" + hashlib.sha256(prova).digest()).hexdigest()
+        anterior = (self.pasta / "verification.md").read_text(encoding="utf-8").splitlines()[3]
+        self.alterar("verification.md", anterior, resumo)
+
+    def test_troca_com_resumos_atuais(self):
+        self.alterar("proofs.md", "test_notas.py:23", "test_notas.py:30")
+        self.recalcular_resumos()
+        for acao in ("provas", "final"):
+            self.assertIn("CA1 — teste declara CA2", self.validar(acao, codigo=1))
+
+    def test_compatibilidade_e_marcador(self):
+        self.alterar("../../../test_notas.py", "test_ca1_validas", "test_validas")
+        self.recalcular_resumos()
+        self.assertIn("CA1 — vínculo não verificado", self.validar("final"))
+        self.validar("final", self.pasta, "--estrito", codigo=1)
+        self.alterar("../../../test_notas.py", '("ABC",)])', '("ABC",)])  # criterios: CA2')
+        self.recalcular_resumos()
+        self.assertIn("CA1 — teste declara CA2", self.validar("final", codigo=1))
+        self.alterar("../../../test_notas.py", "criterios: CA2", "criterios: CA1, CA2")
+        self.recalcular_resumos()
+        self.assertIn("vínculo compartilhado", self.validar("final"))
+        self.validar("provas", self.pasta, "--estrito", codigo=1)
+
+    def test_vinculo_estrito(self):
+        self.validar("final", self.pasta, "--estrito")
+        self.alterar("../../../test_notas.py", "test_ca1_validas", "test_ca1_ca2_validas")
+        self.recalcular_resumos()
+        self.assertIn("compartilhado", self.validar("final", self.pasta, "--estrito", codigo=1))
+        self.alterar("../../../test_notas.py", '("ABC",)])', '("ABC",)])  # criterios: CA1')
+        self.recalcular_resumos()
+        self.validar("final", self.pasta, "--estrito")
+        self.alterar("../../../notas.py", "(texto,))", "(texto,))  # criterios: CA2")
+        self.recalcular_resumos()
+        self.assertIn("implementação declara CA2", self.validar("final", codigo=1))
+
+    def test_linha_sem_assercao(self):
+        self.alterar("proofs.md", "test_notas.py:23", "test_notas.py:22")
+        self.recalcular_resumos()
+        self.assertIn("asserção Python", self.validar("final"))
+        self.assertIn("asserção Python", self.validar("final", self.pasta, "--estrito", codigo=1))
+        self.alterar("../../../test_notas.py", "            guardar(self.banco, texto)",
+                     "            # criterios: CA1\n            guardar(self.banco, texto)")
+        self.recalcular_resumos()
+        for opcoes in ([], ["--estrito"]):
+            self.assertIn("comentário", self.validar("final", self.pasta, *opcoes, codigo=1))
+
+    def test_assercao_literal_e_auxiliar(self):
+        anterior = 'self.assertEqual(self.ler(), [("A",), ("AB",), ("ABC",)])'
+        for atual in ["assert True", "assertAux()", "self.assertAux()"]:
+            self.alterar("../../../test_notas.py", anterior, atual)
+            self.recalcular_resumos()
+            self.assertIn("asserção Python", self.validar("final"))
+            self.validar("final", self.pasta, "--estrito", codigo=1)
+            anterior = atual
+        self.alterar("../../../test_notas.py", anterior, "assert len(self.ler()) == 3")
+        self.recalcular_resumos()
+        self.validar("final", self.pasta, "--estrito")
+
+    def test_id_ausente(self):
+        for doc, acao in [("verification.md", "final"), ("proofs.md", "provas")]:
+            linha = next(l for l in (self.pasta / doc).read_text(encoding="utf-8").splitlines()
+                         if l.startswith("- CA1 |"))
+            self.alterar(doc, linha, "")
+            self.assertIn("faltam CA1", self.validar(acao, codigo=1))
 
     def test_licoes(self):
         arquivo = self.projeto / "docs/lessons.md"
