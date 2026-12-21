@@ -20,11 +20,19 @@ python3 bench/rodar.py efeito --repo . --caso 'verificar-*' --n 1
 python3 bench/rodar.py efeito --repo . --agente codex
 # gatilho: 24 pedidos × 3
 python3 bench/rodar.py gatilho --repo . --n 3
+# escolher o modelo
+python3 bench/rodar.py efeito --repo . --n 3 --modelo claude-sonnet-5-6
+# gatilho em partes paralelas: rode cada fatia com a mesma --saida e depois sem --fatia, para juntar
+python3 bench/rodar.py gatilho --repo . --saida bench/resultados/g1 --fatia 1/2
+python3 bench/rodar.py gatilho --repo . --saida bench/resultados/g1 --fatia 2/2
+python3 bench/rodar.py gatilho --repo . --saida bench/resultados/g1
 # refazer o resumo de uma pasta
 python3 bench/rodar.py resumo bench/resultados/<pasta>
 ```
 
-Os resultados vão para `bench/resultados/<tipo>-<data e hora>`, por exemplo `bench/resultados/efeito-20261221-1430`. Use `--saida` para outra pasta. O Git ignora `bench/resultados/`, exceto a rodada de referência em `bench/resultados/2026-12-21-opus-5-5/`.
+Os resultados vão para `bench/resultados/<tipo>-<data e hora>`, por exemplo `bench/resultados/efeito-20261221-1430`. Use `--saida` para outra pasta. O Git ignora `bench/resultados/`, exceto as rodadas de referência em `bench/resultados/2026-12-21-*/`.
+
+Se o Claude cair por limite de uso ou erro de API, a rodada para sem gravar aquela execução, para não contar a queda como erro da skill. Ela também pausa quando uma cota da assinatura chega a 93%. Repita o comando com a mesma `--saida` para continuar de onde parou.
 
 As execuções são reais e cobradas. Elas rodam com `bypassPermissions` dentro de uma pasta temporária: use só numa máquina sua.
 
@@ -48,14 +56,31 @@ As execuções são reais e cobradas. Elas rodam com `bypassPermissions` dentro 
 
 Testes escritos no estilo pytest rodam por um mini-executor quando não há casos unittest. Cada execução guarda o estado final em `estado/`, para reavaliar sem rodar o agente de novo.
 
-Os conferidores foram testados com um resultado vazio (passa só nas proteções, de 1/9 a 3/7) e com soluções de referência (100%).
+Os conferidores foram testados com um resultado vazio (passa só nas proteções, de 1/9 a 3/6) e, em três casos, com soluções de referência (100% das verificações de correção).
 
 ## Como ler o resultado
 
 - `resumo.md`: acerto por caso e braço (média ± desvio-padrão), tempo, tokens, ganho geral em pontos percentuais e a tabela **Discrimina**. Uma verificação que dá o mesmo resultado nos dois braços não mede a skill: troque-a por algo mais difícil ou retire-a.
-- A verificação marcada `[formato do pacote]` favorece a skill por construção. Leia o ganho com e sem ela.
+- As verificações marcadas `[formato do pacote]` favorecem a skill por construção. Leia o ganho com e sem ela.
 - Com 3 repetições, só leve a sério diferenças maiores que o desvio-padrão. Para decidir entre duas versões de uma skill, use 5 ou mais.
 - O layout é o do skill-creator (`eval_metadata.json`, `with_skill/run-N/grading.json`, `timing.json`), então o `eval-viewer/generate_review.py` abre os resultados para revisão humana.
+
+## Rodadas de referência
+
+21/12/2026, skills no commit `09c994a`, 3 repetições, mesma régua nos três modelos:
+
+| | Opus 5.5 | Opus 5.6 | Sonnet 5.6 |
+| --- | --- | --- | --- |
+| Nota com skill | 100% | 100% | 100% |
+| Nota sem skill | 81% | 83% | 82% |
+| Correção sem skill | 124/129 | 125/129 | 124/129 |
+| Contrato sem skill | 5/27 | 9/27 | 9/27 |
+| Custo por execução, com / sem skill (US$) | 0,22 / 0,17 | 0,21 / 0,17 | 0,12 / 0,09 |
+| Gatilho | 64/72 | 68/72 | 67/72 |
+
+- Com skill, os três chegaram ao teto: estes casos já não separam os modelos nem versões próximas de uma skill.
+- Os conferidores foram ajustados depois de ler as respostas, porque reprovavam sinônimos corretos. Isso pode favorecer as skills. As notas do Opus 5.5 foram recalculadas e substituem as da primeira publicação.
+- O Opus 5.5 rodou no Claude Code 2.1.353 e sem paralelismo; os outros, no 2.1.354 e com execuções simultâneas. Não compare os tempos entre eles.
 
 ## Limites
 

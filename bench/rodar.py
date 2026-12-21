@@ -98,6 +98,46 @@ def skills_chamadas(trace_texto):
     return nomes
 
 
+def conferir_execucao(trace_texto, modelo, esgotou=False):
+    """Interrompe a rodada (sem gravar nada) se a execução caiu por cota ou erro de API.
+
+    Uma execução cortada pelo limite de uso não pode contar como erro da skill.
+    Devolve os modelos que responderam."""
+    modelos, resultado, cota = set(), None, {}
+    for linha in trace_texto.splitlines():
+        try:
+            ev = json.loads(linha)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        msg = ev.get("message")
+        if ev.get("type") == "assistant" and isinstance(msg, dict) and not ev.get("parent_tool_use_id"):
+            modelos.add(msg.get("model"))
+        if ev.get("type") == "rate_limit_event":
+            cota = ev.get("rate_limit_info") or {}
+        if ev.get("type") in ("result", "turn.completed", "turn.failed"):  # Claude; Codex
+            resultado = ev
+    if not esgotou:
+        if resultado is None:
+            raise SystemExit("INTERROMPIDO: execução sem evento de resultado")
+        if resultado.get("type") == "turn.failed":
+            raise SystemExit(f"INTERROMPIDO: turn.failed {str(resultado.get('error'))[:300]}")
+        if resultado.get("api_error_status") or (resultado.get("is_error")
+                                                 and resultado.get("subtype") != "error_max_turns"):
+            raise SystemExit(f"INTERROMPIDO: {resultado.get('subtype')} {str(resultado.get('result'))[:300]}")
+    if modelo and modelos - {modelo}:
+        raise SystemExit(f"INTERROMPIDO: pedi {modelo}, responderam {sorted(map(str, modelos))}")
+    return sorted(map(str, modelos)), cota
+
+
+def parar_se_cota(cota):
+    """Depois de gravar: para antes de esgotar a cota do dono."""
+    for nome, j in (cota.get("unifiedWindows") or {}).items():
+        if (j.get("utilization") or 0) >= 0.93:
+            raise SystemExit(f"PAUSADO: cota {nome} em {j['utilization']:.0%}, renova em {j.get('resetsAt')}")
+
+
 def git(pasta, *args):
     subprocess.run(["git", "-C", str(pasta), *args], check=True, capture_output=True,
                    env={**os.environ, "GIT_AUTHOR_NAME": "bench", "GIT_COMMITTER_NAME": "bench",
@@ -167,15 +207,18 @@ def efeito(args):
                     casa.mkdir()
                     cmd, env = comando_agente(args.agente, prompt, args.modelo, projeto, casa)
                     inicio = time.time()
+                    esgotou = False
                     try:
                         proc = subprocess.run(cmd, cwd=projeto, env=env, capture_output=True,
                                               text=True, timeout=args.timeout)
                         trace, erro = proc.stdout, proc.stderr
                     except subprocess.TimeoutExpired as e:
                         trace = (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
-                        erro = "tempo esgotado"
+                        erro, esgotou = "tempo esgotado", True
                     dur = time.time() - inicio
+                    modelos, cota = conferir_execucao(trace, args.modelo, esgotou)
                     final, uso = resposta_final(trace)
+                    uso["modelos"], uso["tempo_esgotado"] = modelos, esgotou
                     (run / "outputs/transcript.jsonl").write_text(trace, encoding="utf-8")
                     (run / "outputs/resposta.md").write_text(final, encoding="utf-8")
                     if erro.strip():
@@ -210,7 +253,8 @@ def efeito(args):
                         {**uso, "duration_ms": int(dur * 1000), "total_duration_seconds": round(dur, 1)}))
                 s = grading.get("summary", {})
                 print(f"{caso.name:38} {braco:14} run-{n}  {s.get('passed', 0)}/{s.get('total', 0)}"
-                      f"  {dur:5.0f}s  skill={'sim' if grading['skill_carregada'] else 'não'}")
+                      f"  {dur:5.0f}s  skill={'sim' if grading['skill_carregada'] else 'não'}", flush=True)
+                parar_se_cota(cota)
     resumo(saida)
 
 
@@ -222,10 +266,19 @@ def gatilho(args):
     saida.mkdir(parents=True, exist_ok=True)
     consultas = json.loads((AQUI / "gatilho.json").read_text(encoding="utf-8"))
     todas = sorted(d.name for d in (repo / "skills").iterdir() if (d / "SKILL.md").exists())
-    parcial = saida / "gatilho.jsonl"
-    linhas = [json.loads(l) for l in parcial.read_text(encoding="utf-8").splitlines()] if parcial.exists() else []
+    # --fatia K/N roda uma parte das consultas; a chamada sem --fatia junta as partes e completa o que faltar.
+    k, total_fatias = (int(x) for x in args.fatia.split("/")) if args.fatia else (0, 1)
+    parcial = saida / (f"gatilho-fatia-{k}.jsonl" if args.fatia else "gatilho.jsonl")
+    unicas = {}
+    for arq in sorted(saida.glob("gatilho*.jsonl")):
+        for l in arq.read_text(encoding="utf-8").splitlines():
+            l = json.loads(l)
+            unicas.setdefault((l["i"], l["run"]), l)
+    linhas = list(unicas.values())
     feitos = {(l["i"], l["run"]) for l in linhas}
     for i, q in enumerate(consultas):
+        if args.fatia and i % total_fatias != k - 1:
+            continue
         aceitas = q["esperado"] if isinstance(q["esperado"], list) else [q["esperado"]]
         for n in range(1, args.n + 1):
             if (i, n) in feitos:
@@ -244,11 +297,13 @@ def gatilho(args):
                        "--permission-mode", "default", "--no-session-persistence"]
                 if args.modelo:
                     cmd += ["--model", args.modelo]
+                esgotou = False
                 try:
                     trace = subprocess.run(cmd, cwd=projeto, capture_output=True, text=True,
                                            timeout=args.timeout).stdout
                 except subprocess.TimeoutExpired:
-                    trace = ""
+                    trace, esgotou = "", True
+                _, cota = conferir_execucao(trace, args.modelo, esgotou)
             chamadas = [s for s in skills_chamadas(trace) if s.startswith("pocketknife-")]
             escolhida = chamadas[0] if chamadas else None
             ok = escolhida in aceitas
@@ -257,7 +312,10 @@ def gatilho(args):
             linhas.append(linha)
             with parcial.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(linha, ensure_ascii=False) + "\n")
-            print(f"{'OK ' if ok else 'ERR'} #{i:02} run-{n} esperado={aceitas} escolhida={escolhida}")
+            print(f"{'OK ' if ok else 'ERR'} #{i:02} run-{n} esperado={aceitas} escolhida={escolhida}", flush=True)
+            parar_se_cota(cota)
+    if args.fatia:
+        return
     linhas.sort(key=lambda l: (l["i"], l["run"]))
     (saida / "gatilho.json").write_text(json.dumps(linhas, ensure_ascii=False, indent=2))
     relatorio_gatilho(linhas, saida)
@@ -358,6 +416,7 @@ def main():
     g = sub.add_parser("gatilho")
     g.add_argument("--repo", type=Path, required=True)
     g.add_argument("--n", type=int, default=3)
+    g.add_argument("--fatia", help="K/N: roda só a parte K de N, para dividir em processos paralelos")
     g.add_argument("--modelo")
     g.add_argument("--timeout", type=int, default=300)
     g.add_argument("--saida", type=Path)
